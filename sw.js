@@ -1,4 +1,4 @@
-const CACHE = 'param-nerede-v0.1.0';
+const CACHE = 'param-nerede-v0.2.0';
 const GELEN = 'param-nerede-gelen';
 const DOSYALAR = ['./', './index.html', './style.css', './app.js', './maske.js', './pdf-yaz.js', './manifest.json',
   './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs', './icons/icon-192.png'];

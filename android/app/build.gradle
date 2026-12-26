@@ -1,0 +1,32 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.karadeniz.paramnerede"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.karadeniz.paramnerede"
+        minSdk 29
+        targetSdk 35
+        versionCode((System.getenv("SURUM_KODU") ?: "1").toInteger())
+        versionName(System.getenv("SURUM_ADI") ?: "0")
+    }
+    signingConfigs {
+        sabit {
+            // Anahtar repoda durmaz; Actions, APK_ANAHTAR secret'ından üretir.
+            storeFile file("../imza.p12")
+            storePassword System.getenv("ANAHTAR_SIFRE")
+            keyAlias "param"
+            keyPassword System.getenv("ANAHTAR_SIFRE")
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.sabit }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies { implementation "androidx.core:core:1.13.1" }

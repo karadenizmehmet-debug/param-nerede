@@ -1,6 +1,7 @@
 # Param Nereye Gidiyor? — Tasarım
 
-Android PWA, GitHub Pages. Veri cihazda kalır, sunucuya gönderilmez. Gerçek ekstre repoya girmez.
+Android APK (web arayüzünü saran WebView, INTERNET izni yok); aynı kod GitHub Pages'te PWA olarak da çalışır.
+APK kendi deposunu kullandığı için github.io ortak depolama sorunu APK'da yoktur; harcama verisi yalnız APK'da tutulacak. Veri cihazda kalır, sunucuya gönderilmez. Gerçek ekstre repoya girmez.
 
 ## Sıra
 - v0.1: PDF/fotoğraf al (Paylaş veya Dosya seç), maskele, geri paylaş.

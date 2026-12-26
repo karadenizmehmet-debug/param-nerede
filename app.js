@@ -2,8 +2,11 @@ import * as pdfjs from './vendor/pdf.min.mjs';
 import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
+
+const APK = window.Android; // yalnız Android uygulamasında dolu
+const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
 
 const $ = id => document.getElementById(id);
 // github.io altındaki diğer uygulamalarla karışmasın diye anahtarlar 'pn_' ile başlar.
@@ -34,6 +37,7 @@ $('tema').onclick = () => {
   temaUygula(t);
 };
 $('uygPaylas').onclick = async () => {
+  if (APK) return APK.metinPaylas('Param Nereye Gidiyor? ' + APK_ADRES);
   const veri = { title: 'Param Nereye Gidiyor?', url: location.origin + location.pathname };
   try {
     if (navigator.share) await navigator.share(veri);
@@ -41,6 +45,7 @@ $('uygPaylas').onclick = async () => {
   } catch { /* vazgeçildi */ }
 };
 $('surum').textContent = 'v' + APP_VERSION;
+$('guncelle').href = APK_ADRES;
 
 // ---- kelimeler ----
 $('kelimeler').value = oku('kelimeler') || '';
@@ -260,6 +265,13 @@ async function karartilmis(s) {
   return blobAl(c);
 }
 
+const base64 = f => new Promise((ok, hata) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1));
+  r.onerror = () => hata(r.error);
+  r.readAsDataURL(f);
+});
+
 // Merkezi bir kutunun içinde kalan her karakter █ olur; elle çizilen kutular da geçerli.
 function maskeliMetin() {
   return sayfalar.map((s, n) => {
@@ -308,6 +320,7 @@ $('hazirla').onclick = async () => {
       const paylas = document.createElement('button');
       paylas.textContent = `📤 Maskeli ${ad} paylaş`;
       paylas.onclick = async () => {
+        if (APK) return APK.dosyaPaylas(f.name, f.type, await base64(f)) || bildir('Paylaşılamadı, indir');
         if (!navigator.canShare?.({ files: [f] })) return bildir('Bu cihaz dosya paylaşamıyor, indir');
         try { await navigator.share({ files: [f] }); }
         catch (h) { if (h.name !== 'AbortError') bildir('Paylaşılamadı, indir'); }
@@ -316,6 +329,10 @@ $('hazirla').onclick = async () => {
       indir.textContent = `İndir: ${f.name}`;
       indir.href = URL.createObjectURL(f);
       indir.download = f.name;
+      if (APK) indir.onclick = async e => {
+        e.preventDefault();
+        bildir(APK.dosyaIndir(f.name, f.type, await base64(f)) ? 'İndirilenler klasörüne kaydedildi' : 'Kaydedilemedi');
+      };
       $('dugmeler').append(paylas, indir);
     }
     $('sonuc').hidden = false;
@@ -330,17 +347,25 @@ $('hazirla').onclick = async () => {
 
 // ---- Paylaş ile gelen dosya ----
 async function gelenAl() {
+  if (APK) {
+    const y = await fetch('./gelen');
+    if (y.ok) await ac(await gelenDosya(y));
+    return;
+  }
   if (!('caches' in window)) return;
   const kutu = await caches.open('param-nerede-gelen');
   const yanit = await kutu.match('./gelen');
   if (!yanit) return;
   await kutu.delete('./gelen');
-  const ad = decodeURIComponent(yanit.headers.get('X-Ad') || 'dosya');
-  const blob = await yanit.blob();
-  await ac(new File([blob], ad, { type: blob.type }));
+  await ac(await gelenDosya(yanit));
 }
+async function gelenDosya(yanit) {
+  const blob = await yanit.blob();
+  return new File([blob], decodeURIComponent(yanit.headers.get('X-Ad') || 'dosya'), { type: blob.type });
+}
+window.gelenAl = gelenAl; // APK açıkken yeni dosya paylaşılınca Android çağırır
 
-if ('serviceWorker' in navigator) {
+if (!APK && 'serviceWorker' in navigator) {
   const vardi = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('./sw.js');
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (vardi) $('yenile').hidden = false; });

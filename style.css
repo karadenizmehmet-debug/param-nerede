@@ -21,6 +21,7 @@ textarea { width:100%; margin-top:8px; font:inherit; background:var(--zemin); co
 #sayfalar canvas { display:block; width:100%; margin:10px 0; border:1px solid var(--cizgi); touch-action:pan-y pinch-zoom; }
 #sayfalar.cizim canvas { touch-action:none; }
 pre { overflow:auto; max-height:50vh; font-size:.75rem; }
+footer a { color:var(--ana); display:inline-block; padding:12px; }
 footer { text-align:center; padding:16px; }
 #yenile { padding:8px 12px; background:var(--yuzey); }
 #bildirim { position:fixed; left:12px; right:12px; bottom:16px; padding:12px; border-radius:10px; background:#222; color:#fff; text-align:center; z-index:3; }
