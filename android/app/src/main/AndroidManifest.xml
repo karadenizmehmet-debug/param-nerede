@@ -9,6 +9,8 @@
         android:label="Param Nerede"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
+        android:backupAgent=".YedekAjani"
+        android:fullBackupOnly="true"
         android:dataExtractionRules="@xml/yedek_kurallari"
         android:fullBackupContent="@xml/yedek_kurallari_eski"
         android:theme="@style/Tema">

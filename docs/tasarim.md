@@ -32,3 +32,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Kullanıcı kategorileri (v0.8): `veri.kategoriler`; silinince o kategoriye bağlı düzeltmeler de silinir, harcamalar hazır kategorisine döner.
 - Görünüm (v0.7): toplamın altındaki şerit kategorilere bölünüşü gösterir; kategori renkleri banknot tonlarından, şeritte ve listede aynıdır. Ana işlemler altta. Yazı tipi Red Hat (OFL), simgeler Lucide (ISC); ikisi de uygulamanın içinde.
 - Güncelleme (v0.8): `Guncelleyici.java` Release'teki `surum.json`'a bakar, APK'yı indirip SHA-256 ile doğrular, dokununca kurar. İnternet izni bu yüzden eklendi; WebView ağa kapalı, başka ağ kodu olmadığını CI denetler.
+- Yedek (v0.9): asıl yedek Google (otomatik); `YedekAjani` son alındığı anı not eder, ekranda gösterilir. Yedek dosyası şifre yerine 3x3 desenle kilitlenir (kullanıcı isteği). Desen şifreden zayıftır; dosya kişinin kendi Drive'ında durmalı.

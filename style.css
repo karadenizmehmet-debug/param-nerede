@@ -103,7 +103,7 @@ details[open] > summary .ikon:last-child { transform:rotate(180deg); }
 #aylik details { margin-top:12px; }
 .ic { display:grid; gap:8px; padding:2px 14px 14px; }
 .ic label { font-weight:500; margin-top:6px; }
-input[type=password], input[type=text], textarea { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
+input[type=text], textarea { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
 
 #gorunum { margin-top:14px; }
 #katListe { border-top:1px solid var(--cizgi); }
@@ -116,6 +116,13 @@ dialog::backdrop { background:rgb(6 16 14 / .55); }
 dialog form { display:grid; gap:8px; }
 dialog form > div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 dialog label { margin-top:6px; font-weight:500; }
+#desenPencere h2 + p { margin-top:4px; color:var(--soluk); }
+#desenAlan { display:block; width:min(280px,100%); margin:12px auto; touch-action:none; }
+#desenAlan circle { fill:var(--soluk); }
+#desenAlan .dolu { fill:var(--ana); stroke:var(--ana); stroke-opacity:.25; stroke-width:22; }
+#desenCizgi { fill:none; stroke:var(--ana); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+#desenVazgec { width:100%; }
+.ic h3 { margin:10px 0 0; font-size:1rem; font-weight:600; }
 #adHata { min-height:1.4em; font-size:.88rem; color:var(--uyari); }
 
 /* bildirimler */

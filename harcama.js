@@ -4,6 +4,7 @@ import * as v from './veri.js';
 import { KATEGORILER, anahtar, kategori } from './kategori.js';
 import { DONEMLER, aralik, komsu } from './donem.js';
 import { ikon } from './ikon.js';
+import { desenSor } from './desen.js';
 import { sadele } from './maske.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
@@ -167,9 +168,13 @@ export function ciz() {
   kategorilerCiz();
   $('bosKayit').hidden = !APK || a.length > 0;
   $('aylik').hidden = !a.length;
-  const gecen = v.veri.sonYedek ? (Date.now() - Date.parse(v.veri.sonYedek)) / 864e5 : Infinity;
+  const google = Number(APK?.googleYedek?.() || 0);
+  const gecen = (Date.now() - Math.max(google, Date.parse(v.veri.sonYedek) || 0)) / 864e5;
   $('yedekHatirlat').hidden = !a.length || gecen <= 30;
-  $('yedekDurum').textContent = v.veri.sonYedek ? `Son yedek: ${gun(v.veri.sonYedek)}` : 'Henüz yedek dosyası alınmadı.';
+  $('googleDurum').textContent = google
+    ? `Son yedek: ${new Date(google).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`
+    : 'Henüz alınmadı. Telefon şarjda, Wi-Fi’da ve kullanılmıyorken kendiliğinden alınır.';
+  $('yedekDurum').textContent = v.veri.sonYedek ? `Son dosya: ${gun(v.veri.sonYedek)}` : 'Henüz dosya alınmadı.';
   if (!a.length) return;
   if (!a.includes(ay)) ay = a.at(-1);
 
@@ -301,23 +306,16 @@ function ozetCiz(islemler, bol) {
 }
 
 // ---- yedek ----
-const sifreAl = () => {
-  const s = $('yedekSifre').value;
-  if (s.length < 8) { bildir('Yedek şifresi en az 8 karakter olmalı'); return null; }
-  return s;
-};
-
 async function yedekVer(gonder) {
-  const s = sifreAl();
-  if (!s) return;
-  if (s !== $('yedekSifre2').value) return bildir('İki şifre aynı değil');
+  const desen = await desenSor('Yedek deseni', true);
+  if (!desen) return;
+  bildir('Yedek hazırlanıyor…');
   try {
     const ad = `param-nerede-${new Date().toISOString().slice(0, 10)}.pnyedek`;
-    const icerik = await base64(new Blob([await v.yedekle(s)]));
+    const icerik = await base64(new Blob([await v.yedekle(desen)]));
     if (!gonder(ad, 'application/octet-stream', icerik)) return bildir('Yedek alınamadı');
     v.yedekAlindi();
-    $('yedekSifre').value = $('yedekSifre2').value = '';
-    bildir('Şifreli yedek hazır');
+    bildir('Yedek hazır');
     ciz();
   } catch (h) {
     console.error(h);
@@ -330,16 +328,20 @@ $('yedekAc').onclick = () => {
 };
 $('yedekIndir').onclick = () => yedekVer((...a) => APK.dosyaIndir(...a));
 $('yedekPaylas').onclick = () => yedekVer((...a) => APK.dosyaPaylas(...a));
-$('yedekSec').onclick = () => { if (sifreAl()) $('yedekDosya').click(); };
+$('yedekSec').onclick = () => $('yedekDosya').click();
 $('yedekDosya').onchange = async e => {
-  const d = e.target.files[0], s = $('yedekSifre').value;
+  const d = e.target.files[0];
   e.target.value = '';
   if (!d) return;
-  let yeni;
-  try { yeni = await v.yedekCoz(await d.text(), s); } catch { return bildir('Şifre yanlış veya dosya yedek değil'); }
+  let y, yeni;
+  try { y = v.yedekOku(await d.text()); } catch { return bildir('Bu dosya Param Nerede yedeği değil'); }
+  const desenli = y.kilit === 'desen';
+  const giris = desenli ? await desenSor('Yedeğin deseni', false) : prompt('Bu eski bir yedek. Alırken yazdığın şifre:');
+  if (!giris) return;
+  bildir('Yedek açılıyor…');
+  try { yeni = await v.yedekCoz(y, giris); } catch { return bildir(desenli ? 'Desen yanlış' : 'Şifre yanlış'); }
   if (!confirm(`Yedekte ${yeni.ekstreler.length} ekstre var. Telefondaki kayıtların yerine geçsin mi?`)) return;
   bildir(v.geriYukle(yeni) ? 'Yedek geri yüklendi' : 'Geri yüklenemedi');
-  $('yedekSifre').value = $('yedekSifre2').value = '';
   ciz();
 };
 

@@ -58,7 +58,8 @@ export const kategoriSil = id => kaydet({ ...veri, kategoriler: veri.kategoriler
 export const yedekAlindi = () => kaydet({ ...veri, sonYedek: new Date().toISOString().slice(0, 10) });
 
 // ---- şifreli yedek: PBKDF2-SHA256 + AES-256-GCM ----
-const TUR = 600000;
+// Desenle kilitlenir. Desen sayısı az olduğundan deneme yanılmayı yavaşlatmak için tur sayısı yüksek.
+const TUR = 2000000;
 const b64 = b => btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join(''));
 const coz64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
@@ -68,16 +69,22 @@ async function anahtar(sifre, tuz, tur) {
     { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 
-export async function yedekle(sifre) {
+export async function yedekle(desen) {
   const tuz = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const sifreli = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await anahtar(sifre, tuz, TUR),
+  const sifreli = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await anahtar('desen:' + desen, tuz, TUR),
     new TextEncoder().encode(JSON.stringify(veri)));
-  return JSON.stringify({ uygulama: 'param-nerede', yedek: 1, tur: TUR, tuz: b64(tuz), iv: b64(iv), veri: b64(sifreli) });
+  return JSON.stringify({ uygulama: 'param-nerede', yedek: 1, kilit: 'desen', tur: TUR, tuz: b64(tuz), iv: b64(iv), veri: b64(sifreli) });
 }
 
-export async function yedekCoz(metin, sifre) {
+// v0.8 ve öncesinin yedekleri şifreyle kilitli.
+export function yedekOku(metin) {
   const y = JSON.parse(metin);
   if (y.uygulama !== 'param-nerede' || y.yedek !== 1 || !(y.tur >= 100000 && y.tur <= 5000000)) throw new Error('yedek değil');
+  return y;
+}
+
+export async function yedekCoz(y, giris) {
+  const sifre = y.kilit === 'desen' ? 'desen:' + giris : giris;
   const acik = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: coz64(y.iv) }, await anahtar(sifre, coz64(y.tuz), y.tur), coz64(y.veri));
   return dogrula(JSON.parse(new TextDecoder().decode(acik)));
 }

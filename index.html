@@ -60,7 +60,7 @@
       <div id="serit" aria-hidden="true"></div>
       <div id="ayOzet" class="yuzey"></div>
       <p class="ipucu">Kategori yanlışsa harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
-      <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek almadın.</span><button id="yedekAc">Yedek al</button></div>
+      <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek alınmadı.</span><button id="yedekAc">Yedeklere bak</button></div>
       <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
     </div>
     <details id="katKutu" class="yuzey">
@@ -74,15 +74,15 @@
     <details id="yedekKutu" class="yuzey">
       <summary><i data-ikon="kalkan"></i>Yedek<i data-ikon="asagi"></i></summary>
       <div class="ic">
+        <h3>Google yedeği (otomatik)</h3>
+        <p id="googleDurum"></p>
+        <p class="ipucu">Açık olması için telefonda Ayarlar, Google, Yedekleme bölümüne bak.</p>
+        <h3>Yedek dosyası (isteğe bağlı)</h3>
         <p id="yedekDurum"></p>
-        <label for="yedekSifre">Yedek şifresi</label>
-        <input id="yedekSifre" type="password" autocomplete="off" aria-describedby="yedekNot">
-        <p id="yedekNot" class="ipucu">En az 8 karakter. Unutursan yedek açılamaz.</p>
-        <label for="yedekSifre2">Şifre tekrar <small>(yalnız yedek alırken)</small></label>
-        <input id="yedekSifre2" type="password" autocomplete="off">
-        <button id="yedekPaylas"><i data-ikon="gonder"></i>Yedek al ve paylaş</button>
-        <button id="yedekIndir" class="ikinci"><i data-ikon="indir"></i>Yedeği telefona kaydet</button>
-        <button id="yedekSec" class="ikinci">Yedekten geri yükle</button>
+        <p class="ipucu">Dosya, çizdiğin desenle kilitlenir. Deseni unutursan açılamaz.</p>
+        <button id="yedekPaylas"><i data-ikon="gonder"></i>Dosyayı Drive’a veya başka yere gönder</button>
+        <button id="yedekIndir" class="ikinci"><i data-ikon="indir"></i>Dosyayı telefona kaydet</button>
+        <button id="yedekSec" class="ikinci">Dosyadan geri yükle</button>
         <input id="yedekDosya" type="file" accept=".pnyedek,application/json" hidden>
       </div>
     </details>
@@ -129,6 +129,12 @@
     <p id="adHata" role="alert"></p>
     <div><button type="button" id="adVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
   </form>
+</dialog>
+<dialog id="desenPencere" aria-labelledby="desenBaslik">
+  <h2 id="desenBaslik"></h2>
+  <p id="desenMesaj" role="status"></p>
+  <svg id="desenAlan" viewBox="0 0 300 300" role="img" aria-label="Desen çizme alanı"><polyline id="desenCizgi"/><circle cx="50" cy="50" r="11"/><circle cx="150" cy="50" r="11"/><circle cx="250" cy="50" r="11"/><circle cx="50" cy="150" r="11"/><circle cx="150" cy="150" r="11"/><circle cx="250" cy="150" r="11"/><circle cx="50" cy="250" r="11"/><circle cx="150" cy="250" r="11"/><circle cx="250" cy="250" r="11"/></svg>
+  <button type="button" id="desenVazgec" class="ikinci">Vazgeç</button>
 </dialog>
 <div id="bildirim" role="status" hidden></div>
 <script type="module" src="./app.js"></script>

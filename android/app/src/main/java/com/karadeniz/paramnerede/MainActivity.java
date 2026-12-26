@@ -226,6 +226,16 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Google yedeğinin son alındığı an (ms); hiç alınmadıysa "". */
+        @JavascriptInterface
+        public String googleYedek() {
+            try {
+                return new String(new AtomicFile(new File(getFilesDir(), YedekAjani.DOSYA)).readFully(), StandardCharsets.US_ASCII);
+            } catch (IOException h) {
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public synchronized boolean veriYaz(String json) {
             FileOutputStream o = null;
