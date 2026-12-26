@@ -205,9 +205,9 @@ export function ciz() {
     $(id).setAttribute('aria-pressed', ortalamaMi === deger);
   }
   $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / bol)));
-  $('ortalama').textContent = donem === '1' ? `${islemler.filter(i => i.say).length} harcama`
+  $('ortalama').textContent = donem === '1' ? adet(islemler.filter(i => i.say))
     : ortalamaMi ? `Aylık ortalama. Toplam ${para(toplam)}, kayıtlı ${dolu} aya bölündü.`
-      : `${dolu} ayın toplamı, ${islemler.filter(i => i.say).length} harcama`;
+      : `${dolu} ayın toplamı, ${adet(islemler.filter(i => i.say))}`;
   ozetCiz(islemler, bol);
   $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
@@ -267,6 +267,11 @@ function simgeYap(k) {
   return s;
 }
 
+const adet = l => {
+  const iade = l.filter(i => i.tutar < 0).length;
+  return [l.length - iade && `${l.length - iade} harcama`, iade && `${iade} iade`].filter(Boolean).join(', ');
+};
+
 // bol: tutarların bölüneceği ay sayısı (toplam görünümünde 1)
 function ozetCiz(islemler, bol) {
   const g = {};
@@ -290,14 +295,16 @@ function ozetCiz(islemler, bol) {
     const b = el('button', 'ozet');
     b.setAttribute('aria-expanded', acik === k);
     const orta = el('span', 'orta');
-    orta.append(el('b', '', katAd(k)), el('small', '', `${liste.length} harcama`));
+    orta.append(el('b', '', katAd(k)), el('small', '', adet(liste)));
     const sag = el('span', 'sagda');
-    sag.append(el('span', 'tutar' + (tutar < 0 ? ' eksi' : ''), para(Math.round(tutar / bol))), el('small', '', `%${Math.round(Math.max(tutar, 0) / arti * 100)}`));
+    sag.append(el('span', 'tutar' + (tutar < 0 ? ' eksi' : ''), para(Math.round(tutar / bol))), el('small', '', (bol > 1 ? 'ayda, ' : '') + `%${Math.round(Math.max(tutar, 0) / arti * 100)}`));
     b.append(simgeYap(k), orta, sag, ikon('asagi'));
     b.onclick = () => ac(k);
     grup.append(b);
     if (acik === k) {
       const alt = el('div', 'altListe');
+      // Satırlar gerçek tutardır; üstteki ortalamayla karışmasın.
+      if (bol > 1) alt.append(el('p', 'hesap', `Aşağıdakilerin toplamı ${para(tutar)}. ${bol} aya bölününce ayda ${para(Math.round(tutar / bol))}.`));
       alt.append(...[...liste].sort(yeniden).map(i => satir(i, ay.slice(0, 4))));
       grup.append(alt);
     }
