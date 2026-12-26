@@ -53,3 +53,8 @@ main .ozet { display:grid; grid-template-columns:1fr auto; gap:4px 8px; margin:0
 main .ozet.secili { background:var(--yuzey); outline:2px solid var(--ana); }
 .cubuk { grid-column:1 / -1; height:6px; border-radius:3px; background:var(--cizgi); overflow:hidden; }
 .cubuk i { display:block; height:100%; background:var(--ana); }
+#donemler { display:flex; gap:6px; }
+#donemler button { flex:1; margin:4px 0; padding:8px 4px; background:var(--yuzey); color:var(--yazi); border:1px solid var(--cizgi); }
+#donemler .secili { background:var(--ana); color:var(--anaYazi); border-color:var(--ana); }
+.orta-yazi { text-align:center; margin:0 0 8px; }
+.altListe { margin:0 0 8px 8px; padding-left:8px; border-left:3px solid var(--ana); }

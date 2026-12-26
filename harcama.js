@@ -2,6 +2,7 @@
 import { $, APK, base64, bildir } from './ortak.js';
 import * as v from './veri.js';
 import { KATEGORILER, anahtar, kategori } from './kategori.js';
+import { DONEMLER, aralik, komsu } from './donem.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 const gun = t => t.split('-').reverse().join('.');
@@ -71,7 +72,7 @@ $('onKaydet').onclick = () => {
   const { fark, okunamayan, ...kayit } = taslak;
   if (!v.ekstreKaydet(kayit)) return bildir('Kaydedilemedi');
   ay = kayit.tarih.slice(0, 7);
-  suz = null;
+  acik = null;
   bildir('Kaydedildi');
   kapat();
 };
@@ -82,10 +83,25 @@ function kapat() {
   bitti();
 }
 
-// ---- aylık liste ----
-let ay = null;
-let suz = null; // seçili kategori
+// ---- dönem özeti ----
+let ay = null;       // dönemin bittiği ay
+let acik = null;     // altında harcamaları açık kategori
+let donem = '1';
+try { const d = localStorage.getItem('pn_donem'); if (Object.hasOwn(DONEMLER, d)) donem = d; } catch { /* yok */ }
+
+for (const [k, ad] of Object.entries(DONEMLER)) {
+  const b = el('button', '', ad);
+  b.dataset.donem = k;
+  b.onclick = () => {
+    donem = k;
+    try { localStorage.setItem('pn_donem', k); } catch { /* yok */ }
+    ciz();
+  };
+  $('donemler').append(b);
+}
+
 const aylar = () => [...new Set(v.veri.ekstreler.map(e => e.tarih.slice(0, 7)))].sort();
+const yeniden = (x, y) => x.tarih < y.tarih ? 1 : x.tarih > y.tarih ? -1 : 0;
 
 export function ciz() {
   $('bozuk').hidden = !v.bozuk;
@@ -99,49 +115,62 @@ export function ciz() {
   $('yedekDurum').textContent = v.veri.sonYedek ? `Son yedek: ${gun(v.veri.sonYedek)}` : 'Henüz yedek dosyası alınmadı.';
   if (!a.length) return;
   if (!a.includes(ay)) ay = a.at(-1);
-  const n = a.indexOf(ay);
-  $('ayGeri').disabled = n === 0;
-  $('ayIleri').disabled = n === a.length - 1;
-  $('ayGeri').onclick = () => { ay = a[n - 1]; suz = null; ciz(); };
-  $('ayIleri').onclick = () => { ay = a[n + 1]; suz = null; ciz(); };
-  $('ayAd').textContent = ayAdi(ay);
-  const ekstreler = v.veri.ekstreler.filter(e => e.tarih.startsWith(ay));
-  $('ayToplam').textContent = para(topla(ekstreler.flatMap(e => e.islemler)));
-  ozetCiz(ekstreler.flatMap(e => e.islemler));
-  $('ayListe').replaceChildren(...ekstreler.flatMap(e => {
-    const bas = el('div', 'ekstreBas');
-    bas.append(el('span', '', `${e.banka} · borç ${para(e.borc)}` + (e.sonOdeme ? ` · son ödeme ${gun(e.sonOdeme)}` : '')));
+
+  for (const b of $('donemler').children) {
+    b.classList.toggle('secili', b.dataset.donem === donem);
+    b.setAttribute('aria-pressed', b.dataset.donem === donem);
+  }
+  for (const [id, yon] of [['ayGeri', -1], ['ayIleri', 1]]) {
+    const hedef = komsu(a, ay, donem, yon);
+    $(id).disabled = !hedef;
+    $(id).onclick = () => { ay = hedef; ciz(); };
+  }
+  const [bas, son] = aralik(ay, donem);
+  $('ayAd').textContent = donem === 'yil' ? `${ay.slice(0, 4)} yılı` : bas === son ? ayAdi(ay) : `${ayAdi(bas)} – ${ayAdi(son)}`;
+
+  const ekstreler = v.veri.ekstreler.filter(e => e.tarih.slice(0, 7) >= bas && e.tarih.slice(0, 7) <= son);
+  const islemler = ekstreler.flatMap(e => e.islemler);
+  const toplam = topla(islemler);
+  $('ayToplam').textContent = para(toplam);
+  const dolu = a.filter(x => x >= bas && x <= son).length;
+  $('ortalama').hidden = donem === '1';
+  $('ortalama').textContent = `${dolu} ayın ekstresi kayıtlı · aylık ortalama ${para(Math.round(toplam / dolu))}`;
+  ozetCiz(islemler);
+  $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
+    const baslik = el('div', 'ekstreBas');
+    baslik.append(el('span', '', `${e.banka} ${gun(e.tarih)} · borç ${para(e.borc)}` + (e.sonOdeme ? ` · son ödeme ${gun(e.sonOdeme)}` : '')));
     const sil = el('button', 'kucuk', 'Sil');
     sil.onclick = () => {
       if (!confirm(`${e.banka} ${gun(e.tarih)} ekstresi silinsin mi?`)) return;
       if (!v.ekstreSil(e.id)) bildir('Silinemedi');
       ciz();
     };
-    bas.append(sil);
-    return [bas, ...e.islemler.filter(i => !suz || (i.say && katBul(i) === suz)).sort((x, y) => x.tarih < y.tarih ? 1 : -1).map(i => satir(i))];
+    baslik.append(sil);
+    return [baslik, ...[...e.islemler].sort(yeniden).map(i => satir(i))];
   }));
 }
 
 function ozetCiz(islemler) {
-  const t = {};
-  for (const i of islemler) if (i.say) t[katBul(i)] = (t[katBul(i)] || 0) + i.tutar;
-  if (suz && !(suz in t)) suz = null;
-  const sirali = Object.entries(t).sort((x, y) => y[1] - x[1]);
-  const arti = sirali.reduce((s, [, k]) => s + Math.max(k, 0), 0) || 1;
-  $('ayOzet').replaceChildren(...sirali.map(([k, tutar]) => {
+  const g = {};
+  for (const i of islemler) if (i.say) (g[katBul(i)] ||= []).push(i);
+  if (!(acik in g)) acik = null;
+  const sirali = Object.entries(g).map(([k, l]) => [k, l, topla(l)]).sort((x, y) => y[2] - x[2]);
+  const arti = sirali.reduce((s, [, , t]) => s + Math.max(t, 0), 0) || 1;
+  $('ayOzet').replaceChildren(...sirali.flatMap(([k, liste, tutar]) => {
     const oran = Math.max(tutar, 0) / arti * 100;
-    const b = el('button', 'ozet' + (suz === k ? ' secili' : ''));
-    b.setAttribute('aria-pressed', suz === k);
+    const b = el('button', 'ozet' + (acik === k ? ' secili' : ''));
+    b.setAttribute('aria-expanded', acik === k);
     const cubuk = el('span', 'cubuk');
     cubuk.append(el('i'));
     cubuk.firstChild.style.width = oran + '%';
-    b.append(el('span', '', KATEGORILER[k]), el('span', 'tutar', `${para(tutar)} · %${Math.round(oran)}`), cubuk);
-    b.onclick = () => { suz = suz === k ? null : k; ciz(); };
-    return b;
+    b.append(el('span', '', `${KATEGORILER[k]} (${liste.length}) ${acik === k ? '▴' : '▾'}`),
+      el('span', 'tutar', `${para(tutar)} · %${Math.round(oran)}`), cubuk);
+    b.onclick = () => { acik = acik === k ? null : k; ciz(); };
+    if (acik !== k) return [b];
+    const alt = el('div', 'altListe');
+    alt.append(...[...liste].sort(yeniden).map(i => satir(i)));
+    return [b, alt];
   }));
-  $('suzgec').hidden = !suz;
-  $('suzgec').textContent = suz ? `Yalnız ${KATEGORILER[suz]} gösteriliyor · hepsini göster` : '';
-  $('suzgec').onclick = () => { suz = null; ciz(); };
 }
 
 // ---- yedek ----

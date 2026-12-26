@@ -5,7 +5,7 @@ import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
 import { onizle } from './harcama.js';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.5.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';

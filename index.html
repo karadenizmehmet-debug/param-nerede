@@ -43,12 +43,13 @@
     <p id="bosKayit" hidden>Henüz harcama yok. Banka uygulamasında ekstreyi <b>Paylaş → Param Nerede</b> ile gönder veya yukarıdan dosya seç.</p>
     <p id="yedekHatirlat" class="uyari" hidden>Son 30 günde yedek dosyası alınmadı. En alttan alabilirsin.</p>
     <div id="aylik" hidden>
-      <div class="ay"><button id="ayGeri" aria-label="Önceki ay">◀</button><h2 id="ayAd"></h2><button id="ayIleri" aria-label="Sonraki ay">▶</button></div>
+      <div id="donemler"></div>
+      <div class="ay"><button id="ayGeri" aria-label="Önceki dönem">◀</button><h2 id="ayAd"></h2><button id="ayIleri" aria-label="Sonraki dönem">▶</button></div>
       <p id="ayToplam" class="buyuk"></p>
+      <p id="ortalama" class="ipucu orta-yazi" hidden></p>
       <div id="ayOzet"></div>
-      <p class="ipucu">Yalnız o kategoriyi görmek için dokun. Yanlış kategoriyi aşağıdaki listeden değiştir, sonrakilerde hatırlanır.</p>
-      <button id="suzgec" class="ikinci" hidden></button>
-      <div id="ayListe"></div>
+      <p class="ipucu">Harcamalarını görmek için kategoriye dokun. Yanlış kategoriyi orada değiştir, sonrakilerde hatırlanır.</p>
+      <details><summary>Ekstreler ve tüm satırlar</summary><div id="ayListe"></div></details>
     </div>
     <details id="yedekKutu">
       <summary>Yedek</summary>
