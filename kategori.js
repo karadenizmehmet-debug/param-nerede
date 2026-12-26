@@ -2,10 +2,10 @@
 import { sadele } from './maske.js';
 
 export const KATEGORILER = {
-  market: '🛒 Market', yemek: '🍽️ Yeme içme', fatura: '🧾 Faturalar', abonelik: '🔁 Abonelik ve dijital',
-  alisveris: '📦 İnternet alışverişi', giyim: '👕 Giyim', ulasim: '⛽ Ulaşım ve yakıt', saglik: '💊 Sağlık',
-  egitim: '📚 Kitap ve eğitim', ev: '🏠 Ev ve eşya', cocuk: '🧸 Çocuk', sigorta: '🛡️ Sigorta',
-  eglence: '🎉 Eğlence ve gezi', banka: '🏦 Banka, vergi, ücret', diger: '❓ Diğer'
+  market: 'Market', yemek: 'Yeme içme', fatura: 'Faturalar', abonelik: 'Abonelik ve dijital',
+  alisveris: 'İnternet alışverişi', giyim: 'Giyim', ulasim: 'Ulaşım ve yakıt', saglik: 'Sağlık',
+  egitim: 'Kitap ve eğitim', ev: 'Ev ve eşya', cocuk: 'Çocuk', sigorta: 'Sigorta',
+  eglence: 'Eğlence ve gezi', banka: 'Banka, vergi, ücret', diger: 'Diğer'
 };
 
 const KURALLAR = [

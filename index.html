@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Mehmet Karadeniz, 2026-2027">
-<meta name="theme-color" content="#00695c">
+<meta name="theme-color" content="#eef2f0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:">
 <title>Param Nereye Gidiyor?</title>
 <link rel="manifest" href="./manifest.json">
@@ -14,80 +14,103 @@
 <body>
 <header>
   <h1>Param Nereye Gidiyor? <small id="surum"></small></h1>
-  <button id="tema" aria-label="Gece/gündüz">🌙</button>
-  <button id="uygPaylas" aria-label="Uygulamayı paylaş">🔗</button>
+  <button id="tema" class="simgeli" aria-label="Gece/gündüz"></button>
+  <button id="uygPaylas" class="simgeli" aria-label="Uygulamayı paylaş"><i data-ikon="paylas"></i></button>
 </header>
-<div id="yenile" hidden>Yeni sürüm hazır <button id="yenileDugme">Yenile</button></div>
-<nav><button id="sekmeHarcama">💳 Harcamalar</button><button id="sekmeMaske">🕶️ Maskele</button></nav>
+<div id="yenile" hidden><span>Yeni sürüm hazır</span><button id="yenileDugme">Yenile</button></div>
 <main>
-  <label class="dugme">📄 Dosya seç (ekstre, PDF, fotoğraf)<input id="dosya" type="file" accept="application/pdf,image/*" hidden></label>
-
   <section id="secim" hidden>
     <h2 id="secimBaslik"></h2>
-    <button id="secHarcama">💳 Harcamalara ekle</button>
-    <button id="secMaske">🕶️ Maskele ve paylaş</button>
+    <p class="ipucu">Bu dosyayla ne yapmak istiyorsun?</p>
+    <button id="secHarcama" class="secenek"><i data-ikon="cuzdan"></i><span class="orta"><b>Harcamalara ekle</b><small>Önce satırları gösterir, sen onaylayınca kaydeder.</small></span></button>
+    <button id="secMaske" class="secenek"><i data-ikon="gizle"></i><span class="orta"><b>Maskele ve paylaş</b><small>Kişisel bilgilerini kapatır, başkasına gönderebilirsin.</small></span></button>
   </section>
 
   <section id="onizleme" hidden>
     <h2 id="onBaslik"></h2>
     <p id="onDenetim"></p>
-    <p id="onVar" class="uyari">Bu ekstre zaten kayıtlı. Kaydedersen eskisinin yerine geçer, çiftlenmez.</p>
-    <p class="ipucu">İşaretli satırlar harcama sayılır. Kart borcu ödemesi sayılmaz, iade düşülür. Taksitli alışverişin yalnız bu ayki taksiti sayılır.</p>
-    <div id="onListe"></div>
-    <div class="alt"><b id="onToplam"></b><button id="onKaydet">Kaydet</button><button id="onVazgec" class="ikinci">Vazgeç</button></div>
+    <p id="onVar" class="uyari"><i data-ikon="uyari"></i><span>Bu ekstre zaten kayıtlı. Kaydedersen eskisinin yerine geçer, çiftlenmez.</span></p>
+    <p class="ipucu">İşaretli satırlar harcama sayılır. İadeler düşülür, taksitlerin yalnız bu ayki kısmı sayılır.</p>
+    <div id="onListe" class="yuzey"></div>
+    <div class="alt">
+      <p><small>Toplam harcama</small><b id="onToplam" class="tutar"></b></p>
+      <button id="onVazgec" class="ikinci">Vazgeç</button><button id="onKaydet">Kaydet</button>
+    </div>
   </section>
 
   <section id="harcama" hidden>
-    <p id="bozuk" class="uyari" hidden>Kayıt dosyası okunamadı. Üstüne yazılmadı; yedekten geri yükleyebilirsin.</p>
-    <p id="yalnizApk" hidden>Harcama kaydı yalnız Android uygulamasında çalışır. APK bağlantısı en altta.</p>
-    <p id="bosKayit" hidden>Henüz harcama yok. Banka uygulamasında ekstreyi <b>Paylaş → Param Nerede</b> ile gönder veya yukarıdan dosya seç.</p>
-    <p id="yedekHatirlat" class="uyari" hidden>Son 30 günde yedek dosyası alınmadı. En alttan alabilirsin.</p>
-    <div id="aylik" hidden>
-      <div id="donemler"></div>
-      <div class="ay"><button id="ayGeri" aria-label="Önceki dönem">◀</button><h2 id="ayAd"></h2><button id="ayIleri" aria-label="Sonraki dönem">▶</button></div>
-      <p id="ayToplam" class="buyuk"></p>
-      <p id="ortalama" class="ipucu orta-yazi" hidden></p>
-      <div id="ayOzet"></div>
-      <p class="ipucu">Harcamalarını görmek için kategoriye dokun. Yanlış kategoriyi orada değiştir, sonrakilerde hatırlanır.</p>
-      <details><summary>Ekstreler ve tüm satırlar</summary><div id="ayListe"></div></details>
+    <p id="bozuk" class="uyari" hidden><i data-ikon="uyari"></i><span>Kayıt dosyası okunamadı. Üstüne yazılmadı, yedekten geri yükleyebilirsin.</span></p>
+    <p id="yalnizApk" hidden>Harcama kaydı yalnız Android uygulamasında çalışır. Uygulamayı en alttaki bağlantıdan indirebilirsin.</p>
+    <div id="bosKayit" class="bos" hidden>
+      <h2>İlk ekstreni ekle</h2>
+      <p>Banka uygulamasında ekstreyi aç, <b>Paylaş</b> deyip <b>Param Nerede</b>’yi seç. PDF telefondaysa buradan da açabilirsin.</p>
+      <label for="dosya" class="dugme"><i data-ikon="belge"></i>PDF seç</label>
     </div>
-    <details id="yedekKutu">
-      <summary>Yedek</summary>
-      <p id="yedekDurum"></p>
-      <p class="ipucu">Dosya bu şifreyle kilitlenir. Şifreyi unutursan yedek açılamaz.</p>
-      <input id="yedekSifre" type="password" placeholder="Yedek şifresi (en az 8 karakter)" autocomplete="off">
-      <input id="yedekSifre2" type="password" placeholder="Şifre tekrar (yedek alırken)" autocomplete="off">
-      <button id="yedekPaylas">📤 Yedek al ve paylaş</button>
-      <button id="yedekIndir">⬇️ Yedeği telefona kaydet</button>
-      <button id="yedekSec" class="ikinci">Yedekten geri yükle</button>
-      <input id="yedekDosya" type="file" accept=".pnyedek,application/json" hidden>
+    <div id="aylik" hidden>
+      <div id="donemler" role="group" aria-label="Dönem"></div>
+      <div class="ay">
+        <h2 id="ayAd"></h2>
+        <button id="ayGeri" class="simgeli" aria-label="Önceki dönem"><i data-ikon="sol"></i></button>
+        <button id="ayIleri" class="simgeli" aria-label="Sonraki dönem"><i data-ikon="sag"></i></button>
+      </div>
+      <p id="ayToplam"></p>
+      <p id="ortalama" class="ipucu"></p>
+      <div id="serit" aria-hidden="true"></div>
+      <div id="ayOzet" class="yuzey"></div>
+      <p class="ipucu">Kategori yanlışsa harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
+      <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek almadın.</span><button id="yedekAc">Yedek al</button></div>
+      <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
+    </div>
+    <details id="yedekKutu" class="yuzey">
+      <summary><i data-ikon="kalkan"></i>Yedek<i data-ikon="asagi"></i></summary>
+      <div class="ic">
+        <p id="yedekDurum"></p>
+        <label for="yedekSifre">Yedek şifresi</label>
+        <input id="yedekSifre" type="password" autocomplete="off" aria-describedby="yedekNot">
+        <p id="yedekNot" class="ipucu">En az 8 karakter. Unutursan yedek açılamaz.</p>
+        <label for="yedekSifre2">Şifre tekrar <small>(yalnız yedek alırken)</small></label>
+        <input id="yedekSifre2" type="password" autocomplete="off">
+        <button id="yedekPaylas"><i data-ikon="gonder"></i>Yedek al ve paylaş</button>
+        <button id="yedekIndir" class="ikinci"><i data-ikon="indir"></i>Yedeği telefona kaydet</button>
+        <button id="yedekSec" class="ikinci">Yedekten geri yükle</button>
+        <input id="yedekDosya" type="file" accept=".pnyedek,application/json" hidden>
+      </div>
     </details>
   </section>
 
   <section id="maske" hidden>
-  <h2>Maskele ve paylaş</h2>
-  <p>PDF veya fotoğraf telefonunda işlenir, hiçbir sunucuya gönderilmez.</p>
-  <details>
-    <summary>Her zaman gizlenecekler (ad, soyad, adres…)</summary>
-    <textarea id="kelimeler" rows="4" placeholder="Her satıra bir tane yaz:&#10;Adın&#10;Soyadın&#10;Sokak adın"></textarea>
-  </details>
-  <section id="calisma" hidden>
-    <p id="uyari"></p>
-    <div class="arac">
-      <label><input type="checkbox" id="kutuModu"> ✏️ Kutu çiz</label>
-      <span id="sayi"></span>
-    </div>
-    <p class="ipucu">Gizlemeyi kaldırmak için kutuya dokun.</p>
-    <div id="sayfalar"></div>
-    <button id="hazirla">Hazırla</button>
-    <div id="sonuc" hidden>
-      <details id="metinKutu"><summary>Paylaşmadan önce metni kontrol et</summary><pre id="metin"></pre></details>
-      <div id="dugmeler"></div>
-    </div>
-  </section>
+    <h2>Maskele ve paylaş</h2>
+    <p class="ipucu">Kişisel bilgiler telefonunda kapatılır, dosya hiçbir sunucuya gitmez.</p>
+    <label id="maskeSec" for="dosya" class="dugme"><i data-ikon="belge"></i>PDF veya fotoğraf seç</label>
+    <details class="yuzey">
+      <summary><i data-ikon="gizle"></i>Her zaman gizlenecekler<i data-ikon="asagi"></i></summary>
+      <div class="ic">
+        <label for="kelimeler">Ad, soyad, adres gibi bilgiler. Her satıra bir tane yaz.</label>
+        <textarea id="kelimeler" rows="4" placeholder="Adın&#10;Soyadın&#10;Sokak adın"></textarea>
+      </div>
+    </details>
+    <section id="calisma" hidden>
+      <p id="uyari" class="ipucu"></p>
+      <div class="arac">
+        <label><input type="checkbox" id="kutuModu"><i data-ikon="kutu"></i>Kutu çiz</label>
+        <span id="sayi"></span>
+      </div>
+      <p class="ipucu">Gizlemeyi kaldırmak için kutuya dokun.</p>
+      <div id="sayfalar"></div>
+      <button id="hazirla">Hazırla</button>
+      <div id="sonuc" hidden>
+        <details id="metinKutu" class="yuzey"><summary>Paylaşmadan önce metni kontrol et<i data-ikon="asagi"></i></summary><pre id="metin"></pre></details>
+        <div id="dugmeler"></div>
+      </div>
+    </section>
   </section>
 </main>
-<footer><a id="guncelle">Son APK sürümünü indir</a><br>© Mehmet Karadeniz, 2026-2027</footer>
+<footer><a id="guncelle">Son APK sürümünü indir</a><p>© Mehmet Karadeniz, 2026-2027</p></footer>
+<nav aria-label="Ana menü">
+  <button id="sekmeHarcama"><i data-ikon="cuzdan"></i>Harcamalar</button>
+  <label class="ekle"><span><i data-ikon="arti"></i></span>Ekstre ekle<input id="dosya" type="file" accept="application/pdf,image/*"></label>
+  <button id="sekmeMaske"><i data-ikon="gizle"></i>Maskele</button>
+</nav>
 <div id="bildirim" role="status" hidden></div>
 <script type="module" src="./app.js"></script>
 </body>

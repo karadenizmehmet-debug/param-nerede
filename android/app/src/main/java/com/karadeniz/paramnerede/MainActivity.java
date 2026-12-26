@@ -15,6 +15,7 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.AtomicFile;
 import android.util.Base64;
+import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -43,6 +44,7 @@ public class MainActivity extends Activity {
     private static final int DOSYA_SEC = 1;
 
     private WebView web;
+    private FrameLayout cerceve;
     private ValueCallback<Uri[]> secim;
     private volatile Uri gelen; // Paylaş ile gelen, henüz okunmamış dosya
 
@@ -61,7 +63,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Istemci());
         web.setWebChromeClient(new Krom());
 
-        FrameLayout cerceve = new FrameLayout(this);
+        web.setBackgroundColor(0); // yüklenirken beyaz parlamasın
+
+        cerceve = new FrameLayout(this);
         cerceve.setBackgroundResource(R.color.ana);
         cerceve.addView(web);
         if (Build.VERSION.SDK_INT >= 30) {
@@ -244,6 +248,16 @@ public class MainActivity extends Activity {
             } catch (IOException | RuntimeException h) {
                 return false;
             }
+        }
+
+        /** Durum ve gezinme çubuğu arka planını sayfanın temasına uydurur. */
+        @JavascriptInterface
+        public void temaRengi(boolean koyu) {
+            runOnUiThread(() -> {
+                cerceve.setBackgroundColor(koyu ? 0xFF101A18 : 0xFFEEF2F0);
+                int acik = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                getWindow().getDecorView().setSystemUiVisibility(koyu ? 0 : acik);
+            });
         }
 
         @JavascriptInterface

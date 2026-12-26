@@ -3,9 +3,18 @@ import { $, APK, base64, bildir } from './ortak.js';
 import * as v from './veri.js';
 import { KATEGORILER, anahtar, kategori } from './kategori.js';
 import { DONEMLER, aralik, komsu } from './donem.js';
+import { ikon } from './ikon.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 const gun = t => t.split('-').reverse().join('.');
+// Liste için kısa tarih: "15 Kas"; yıl yalnız bakılan yıldan farklıysa yazılır.
+const kisaGun = (t, yil) => new Date(t + 'T12:00:00').toLocaleDateString('tr-TR',
+  { day: 'numeric', month: 'short', ...(t.startsWith(yil) ? {} : { year: 'numeric' }) });
+// Büyük tutar: kuruş kısmı küçük yazılır.
+const buyukPara = k => {
+  const [tam, kr] = para(k).split(',');
+  return [tam, el('small', '', ',' + kr)];
+};
 const ayAdi = a => new Date(a + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
 const katBul = i => kategori(i.isyeri, v.veri.kurallar);
 const topla = l => l.filter(i => i.say).reduce((t, i) => t + i.tutar, 0);
@@ -31,16 +40,17 @@ function katSecici(i) {
   return s;
 }
 
-function satir(i, kutu) {
+function satir(i, yil, kutu) {
   const s = el(kutu ? 'label' : 'div', 'islem' + (i.say ? '' : ' sayilmaz'));
   if (kutu) s.append(kutu);
   const orta = el('span', 'orta');
-  orta.append(el('b', '', i.isyeri));
-  const ek = [gun(i.tarih), i.banka, i.yer, i.taksit && `taksit ${i.taksit[0]}/${i.taksit[1]}`,
-    i.tur === 'iade' && 'iade', i.tur === 'odeme' && 'kart ödemesi'].filter(Boolean);
-  orta.append(el('small', '', ek.join(' · ')));
-  if (i.tur !== 'odeme') orta.append(kutu ? el('small', 'katAd', KATEGORILER[katBul(i)]) : katSecici(i));
-  s.append(orta, el('span', 'tutar', para(i.tutar)));
+  orta.append(el('b', '', i.isyeri), el('small', '', [kisaGun(i.tarih, yil), i.banka, i.yer].filter(Boolean).join(', ')));
+  const etiket = [i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.tur === 'iade' && 'İade', i.tur === 'odeme' && 'Kart ödemesi'].filter(Boolean);
+  if (etiket.length) orta.append(...etiket.map(e => el('span', 'etiket', e)));
+  const sag = el('span', 'sagda');
+  sag.append(el('span', 'tutar' + (i.tutar < 0 ? ' eksi' : ''), para(i.tutar)));
+  if (i.tur !== 'odeme') sag.append(kutu ? el('small', '', KATEGORILER[katBul(i)]) : katSecici(i));
+  s.append(orta, sag);
   return s;
 }
 
@@ -50,18 +60,18 @@ let taslak = null, bitti = null;
 export function onizle(ekstre, kapaninca) {
   bitti = kapaninca;
   taslak = { ...ekstre, id: v.ekstreId(ekstre), islemler: ekstre.islemler.map(i => ({ ...i, say: i.tur !== 'odeme' })) };
-  $('onBaslik').textContent = `${taslak.banka} · ${gun(taslak.tarih)} ekstresi`;
+  $('onBaslik').textContent = `${taslak.banka}, ${gun(taslak.tarih)} ekstresi`;
   const sorun = taslak.fark !== 0 || taslak.okunamayan.length;
   $('onDenetim').className = sorun ? 'uyari' : 'tamam';
-  $('onDenetim').textContent = !sorun
-    ? `✓ ${taslak.islemler.length} satır okundu, toplam ekstre borcuyla (${para(taslak.borc)}) aynı.`
-    : taslak.fark === null ? '⚠ Ekstre toplamı bulunamadı, satırları ekstreyle karşılaştır.'
-      : `⚠ Eksik veya yanlış satır olabilir. Fark: ${para(taslak.fark)}.` + (taslak.okunamayan.length ? ` Okunamayan: ${taslak.okunamayan.join(' | ')}` : '');
+  $('onDenetim').replaceChildren(ikon(sorun ? 'uyari' : 'tamam'), el('span', '', !sorun
+    ? `${taslak.islemler.length} satır okundu, toplam ekstre borcuyla (${para(taslak.borc)}) aynı.`
+    : taslak.fark === null ? 'Ekstre toplamı bulunamadı, satırları ekstreyle karşılaştır.'
+      : `Eksik veya yanlış satır olabilir. Fark: ${para(taslak.fark)}.` + (taslak.okunamayan.length ? ` Okunamayan: ${taslak.okunamayan.join(' | ')}` : '')));
   $('onVar').hidden = !v.kayitliMi(taslak.id);
-  const toplam = () => { $('onToplam').textContent = `Harcama: ${para(topla(taslak.islemler))}`; };
+  const toplam = () => { $('onToplam').textContent = para(topla(taslak.islemler)); };
   $('onListe').replaceChildren(...taslak.islemler.map(i => {
     const k = Object.assign(el('input'), { type: 'checkbox', checked: i.say });
-    const s = satir(i, k);
+    const s = satir(i, taslak.tarih.slice(0, 4), k);
     k.onchange = () => { i.say = k.checked; s.classList.toggle('sayilmaz', !i.say); toplam(); };
     return s;
   }));
@@ -133,22 +143,27 @@ export function ciz() {
   const cokBanka = new Set(v.veri.ekstreler.map(e => e.banka)).size > 1;
   const islemler = ekstreler.flatMap(e => cokBanka ? e.islemler.map(i => ({ ...i, banka: e.banka })) : e.islemler);
   const toplam = topla(islemler);
-  $('ayToplam').textContent = para(toplam);
+  $('ayToplam').replaceChildren(...buyukPara(toplam));
   const dolu = a.filter(x => x >= bas && x <= son).length;
-  $('ortalama').hidden = donem === '1';
-  $('ortalama').textContent = `${dolu} ayın ekstresi kayıtlı · aylık ortalama ${para(Math.round(toplam / dolu))}`;
+  $('ortalama').textContent = donem === '1' ? `${islemler.filter(i => i.say).length} harcama`
+    : `Aylık ortalama ${para(Math.round(toplam / dolu))} (${dolu} ayın ekstresi kayıtlı)`;
   ozetCiz(islemler);
   $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
-    baslik.append(el('span', '', `${e.banka} ${gun(e.tarih)} · borç ${para(e.borc)}` + (e.sonOdeme ? ` · son ödeme ${gun(e.sonOdeme)}` : '')));
-    const sil = el('button', 'kucuk', 'Sil');
+    const bilgi = el('span', 'orta');
+    bilgi.append(el('b', '', `${e.banka}, ${gun(e.tarih)}`),
+      el('small', '', `Borç ${para(e.borc)}` + (e.sonOdeme ? `, son ödeme ${gun(e.sonOdeme)}` : '')));
+    baslik.append(bilgi);
+    const sil = el('button', 'simgeli');
+    sil.append(ikon('sil'));
+    sil.setAttribute('aria-label', `${e.banka} ${gun(e.tarih)} ekstresini sil`);
     sil.onclick = () => {
       if (!confirm(`${e.banka} ${gun(e.tarih)} ekstresi silinsin mi?`)) return;
       if (!v.ekstreSil(e.id)) bildir('Silinemedi');
       ciz();
     };
     baslik.append(sil);
-    return [baslik, ...[...e.islemler].sort(yeniden).map(i => satir(i))];
+    return [baslik, ...[...e.islemler].sort(yeniden).map(i => satir(i, ay.slice(0, 4)))];
   }));
 }
 
@@ -158,20 +173,36 @@ function ozetCiz(islemler) {
   if (!(acik in g)) acik = null;
   const sirali = Object.entries(g).map(([k, l]) => [k, l, topla(l)]).sort((x, y) => y[2] - x[2]);
   const arti = sirali.reduce((s, [, , t]) => s + Math.max(t, 0), 0) || 1;
-  $('ayOzet').replaceChildren(...sirali.flatMap(([k, liste, tutar]) => {
-    const oran = Math.max(tutar, 0) / arti * 100;
-    const b = el('button', 'ozet' + (acik === k ? ' secili' : ''));
+  const ac = k => { acik = acik === k ? null : k; ciz(); };
+
+  // Şerit: toplamın kategorilere bölünüşü. Aynı bilgi listede yazılı olduğu için okuyucuya gizli.
+  $('serit').classList.toggle('secimli', !!acik);
+  $('serit').replaceChildren(...sirali.filter(([, , t]) => t > 0).map(([k, , t]) => {
+    const p = el('span', 'k-' + k + (acik === k ? ' secili' : ''));
+    p.style.flexGrow = t / arti;
+    p.onclick = () => ac(k);
+    return p;
+  }));
+
+  $('ayOzet').replaceChildren(...sirali.map(([k, liste, tutar]) => {
+    const grup = el('div', 'grup' + (acik === k ? ' acik' : ''));
+    const b = el('button', 'ozet');
     b.setAttribute('aria-expanded', acik === k);
-    const cubuk = el('span', 'cubuk');
-    cubuk.append(el('i'));
-    cubuk.firstChild.style.width = oran + '%';
-    b.append(el('span', '', `${KATEGORILER[k]} (${liste.length}) ${acik === k ? '▴' : '▾'}`),
-      el('span', 'tutar', `${para(tutar)} · %${Math.round(oran)}`), cubuk);
-    b.onclick = () => { acik = acik === k ? null : k; ciz(); };
-    if (acik !== k) return [b];
-    const alt = el('div', 'altListe');
-    alt.append(...[...liste].sort(yeniden).map(i => satir(i)));
-    return [b, alt];
+    const simge = el('span', 'simge k-' + k);
+    simge.append(ikon(k));
+    const orta = el('span', 'orta');
+    orta.append(el('b', '', KATEGORILER[k]), el('small', '', `${liste.length} harcama`));
+    const sag = el('span', 'sagda');
+    sag.append(el('span', 'tutar' + (tutar < 0 ? ' eksi' : ''), para(tutar)), el('small', '', `%${Math.round(Math.max(tutar, 0) / arti * 100)}`));
+    b.append(simge, orta, sag, ikon('asagi'));
+    b.onclick = () => ac(k);
+    grup.append(b);
+    if (acik === k) {
+      const alt = el('div', 'altListe');
+      alt.append(...[...liste].sort(yeniden).map(i => satir(i, ay.slice(0, 4))));
+      grup.append(alt);
+    }
+    return grup;
   }));
 }
 
@@ -199,6 +230,10 @@ async function yedekVer(gonder) {
     bildir('Yedek alınamadı');
   }
 }
+$('yedekAc').onclick = () => {
+  $('yedekKutu').open = true;
+  $('yedekKutu').scrollIntoView({ behavior: 'smooth' });
+};
 $('yedekIndir').onclick = () => yedekVer((...a) => APK.dosyaIndir(...a));
 $('yedekPaylas').onclick = () => yedekVer((...a) => APK.dosyaPaylas(...a));
 $('yedekSec').onclick = () => { if (sifreAl()) $('yedekDosya').click(); };

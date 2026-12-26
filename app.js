@@ -4,8 +4,9 @@ import { resimPdf } from './pdf-yaz.js';
 import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
 import { onizle } from './harcama.js';
+import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.7.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -18,10 +19,14 @@ let sayfalar = [];   // {canvas, gorunum, ptEn, ptBoy, satirlar, otomatik[], ell
 let pdfMi = false;
 let hazir = [];      // paylaşılacak File listesi
 
+ikonlariKoy();
+
 // ---- tema, paylaş ----
 function temaUygula(t) {
   document.documentElement.dataset.theme = t;
-  $('tema').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('tema').replaceChildren(ikon(t === 'dark' ? 'gunes' : 'ay'));
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#101a18' : '#eef2f0';
+  APK?.temaRengi?.(t === 'dark'); // durum çubuğu
 }
 temaUygula(oku('tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 $('tema').onclick = () => {
@@ -45,6 +50,9 @@ function goster(ekran) {
   for (const id of ['harcama', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
   $('sekmeHarcama').classList.toggle('secili', ekran === 'harcama');
   $('sekmeMaske').classList.toggle('secili', ekran === 'maske');
+  $('sekmeHarcama').setAttribute('aria-current', ekran === 'harcama' ? 'page' : 'false');
+  $('sekmeMaske').setAttribute('aria-current', ekran === 'maske' ? 'page' : 'false');
+  document.body.classList.toggle('odak', ekran === 'onizleme'); // onay beklerken alt menü gizli
   scrollTo(0, 0);
 }
 $('sekmeHarcama').onclick = () => goster('harcama');
@@ -245,6 +253,7 @@ async function ac(dosya) {
   sayfalar = [];
   $('sayfalar').textContent = '';
   $('calisma').hidden = true;
+  $('maskeSec').hidden = false;
   pdfMi = dosya.type === 'application/pdf' || /\.pdf$/i.test(dosya.name);
   bildir('Açılıyor…');
   try {
@@ -258,6 +267,7 @@ async function ac(dosya) {
   }
   $('bildirim').hidden = true;
   $('calisma').hidden = false;
+  $('maskeSec').hidden = true;
   const metinVar = sayfalar.some(s => s.satirlar.length);
   $('uyari').textContent = metinVar
     ? 'Otomatik bulma her şeyi yakalamayabilir. Her sayfayı kontrol et; logo, karekod ve barkodu elle kapat.'
@@ -331,7 +341,7 @@ $('hazirla').onclick = async () => {
     for (const f of hazir) {
       const ad = f.type === 'text/plain' ? 'metni' : pdfMi ? 'PDF’i' : 'resmi';
       const paylas = document.createElement('button');
-      paylas.textContent = `📤 Maskeli ${ad} paylaş`;
+      paylas.append(ikon('gonder'), `Maskeli ${ad} paylaş`);
       paylas.onclick = async () => {
         if (APK) return APK.dosyaPaylas(f.name, f.type, await base64(f)) || bildir('Paylaşılamadı, indir');
         if (!navigator.canShare?.({ files: [f] })) return bildir('Bu cihaz dosya paylaşamıyor, indir');
@@ -339,7 +349,7 @@ $('hazirla').onclick = async () => {
         catch (h) { if (h.name !== 'AbortError') bildir('Paylaşılamadı, indir'); }
       };
       const indir = document.createElement('a');
-      indir.textContent = `İndir: ${f.name}`;
+      indir.append(ikon('indir'), f.name);
       indir.href = URL.createObjectURL(f);
       indir.download = f.name;
       if (APK) indir.onclick = async e => {

@@ -29,3 +29,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Google yedeği: yalnız `veri.json`, yalnız uçtan uca şifreleme varsa.
 - Kategori (v0.4): kayda yazılmaz, iş yeri adından hesaplanır (`kategori.js`); kullanıcı düzeltmesi `veri.kurallar` içinde, iş yeri bazında ve önceliklidir.
 - Dönem (v0.5): 1/3/6 ay seçili ayda biter; Yıl takvim yılıdır (`donem.js`). Ortalama yalnız kayıtlı aylara bölünür.
+- Görünüm (v0.7): toplamın altındaki şerit kategorilere bölünüşü gösterir; kategori renkleri banknot tonlarından, şeritte ve listede aynıdır. Ana işlemler altta. Yazı tipi Red Hat (OFL), simgeler Lucide (ISC); ikisi de uygulamanın içinde.
