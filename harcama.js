@@ -5,6 +5,7 @@ import { KATEGORILER, anahtar, kategori } from './kategori.js';
 import { DONEMLER, aralik, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
+import { esle } from './iade.js';
 import { sadele } from './maske.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
@@ -82,10 +83,11 @@ function satir(i, yil, kutu) {
   const orta = el('span', 'orta');
   orta.append(el('b', '', i.isyeri), el('small', '', [kisaGun(i.tarih, yil), i.banka, i.yer].filter(Boolean).join(', ')));
   const etiket = [i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.tur === 'iade' && 'İade', i.tur === 'odeme' && 'Kart ödemesi'].filter(Boolean);
+  if (i.not) etiket.push(i.not);
   if (etiket.length) orta.append(...etiket.map(e => el('span', 'etiket', e)));
   const sag = el('span', 'sagda');
   sag.append(el('span', 'tutar' + (i.tutar < 0 ? ' eksi' : ''), para(i.tutar)));
-  if (i.tur !== 'odeme') sag.append(kutu ? el('small', '', katAd(katBul(i))) : katSecici(i));
+  if (i.tur === 'harcama' || kutu && i.tur === 'iade') sag.append(kutu ? el('small', '', katAd(katBul(i))) : katSecici(i));
   s.append(orta, sag);
   return s;
 }
@@ -131,7 +133,8 @@ function kapat() {
 
 // ---- dönem özeti ----
 let ay = null;       // dönemin bittiği ay
-let acik = null;     // altında harcamaları açık kategori
+let acik = null;     // altında harcamaları açık kategori ('iade' = iadeler)
+let yeniAcildi = false; // açılma hareketi yalnız dokununca oynasın
 let donem = '1';
 let ortalamaMi = false; // birden çok aylık dönemde tutarlar aylık ortalama gösterilir
 try { ortalamaMi = localStorage.getItem('pn_ortalama') === '1'; } catch { /* yok */ }
@@ -184,31 +187,33 @@ export function ciz() {
   }
   for (const [id, yon] of [['ayGeri', -1], ['ayIleri', 1]]) {
     const hedef = komsu(a, ay, donem, yon);
-    $(id).hidden = donem === 'tum';
+    $(id).style.visibility = donem === 'tum' ? 'hidden' : ''; // yer tutsun, satır oynamasın
     $(id).disabled = !hedef;
     $(id).onclick = () => { ay = hedef; ciz(); };
   }
   const [bas, son] = aralik(ay, donem);
   $('ayAd').textContent = donem === 'tum' ? 'Tüm zamanlar' : bas === son ? ayAdi(ay) : `${ayAdi(bas)} – ${ayAdi(son)}`;
 
-  const ekstreler = v.veri.ekstreler.filter(e => e.tarih.slice(0, 7) >= bas && e.tarih.slice(0, 7) <= son);
   // Birden çok banka varsa satırda banka adı görünür.
   const cokBanka = new Set(v.veri.ekstreler.map(e => e.banka)).size > 1;
-  const islemler = ekstreler.flatMap(e => cokBanka ? e.islemler.map(i => ({ ...i, banka: e.banka })) : e.islemler);
-  const toplam = topla(islemler);
+  const hepsi = esle(v.veri.ekstreler);
+  if (!cokBanka) hepsi.forEach(e => e.islemler.forEach(i => { i.banka = ''; }));
+  const ekstreler = hepsi.filter(e => e.tarih.slice(0, 7) >= bas && e.tarih.slice(0, 7) <= son);
+  const islemler = ekstreler.flatMap(e => e.islemler);
+  const harcamalar = islemler.filter(i => i.net > 0);
+  const toplam = netTopla(harcamalar);
   const dolu = a.filter(x => x >= bas && x <= son).length;
   // Ortalama yalnız ekstresi kayıtlı aylara bölünür; boş aylar ortalamayı düşürmesin.
-  const bol = donem !== '1' && ortalamaMi ? dolu : 1;
-  $('gorunum').hidden = donem === '1';
+  const ort = donem !== '1' && ortalamaMi;
   for (const [id, deger] of [['gorToplam', false], ['gorOrtalama', true]]) {
-    $(id).classList.toggle('secili', ortalamaMi === deger);
-    $(id).setAttribute('aria-pressed', ortalamaMi === deger);
+    $(id).disabled = donem === '1';
+    $(id).classList.toggle('secili', ort === deger);
+    $(id).setAttribute('aria-pressed', ort === deger);
   }
-  $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / bol)));
-  $('ortalama').textContent = donem === '1' ? adet(islemler.filter(i => i.say))
-    : ortalamaMi ? `Aylık ortalama. Toplam ${para(toplam)}, kayıtlı ${dolu} aya bölündü.`
-      : `${dolu} ayın toplamı, ${adet(islemler.filter(i => i.say))}`;
-  ozetCiz(islemler, bol);
+  $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / (ort ? dolu : 1))));
+  $('ortalama').textContent = ort ? `Toplam ${para(toplam)}, ${dolu} aya bölündü`
+    : (donem === '1' ? '' : `${dolu} ayın toplamı, `) + `${harcamalar.length} harcama`;
+  ozetCiz(hepsi, islemler, dolu, ort);
   $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
     const bilgi = el('span', 'orta');
@@ -267,49 +272,73 @@ function simgeYap(k) {
   return s;
 }
 
-const adet = l => {
-  const iade = l.filter(i => i.tutar < 0).length;
-  return [l.length - iade && `${l.length - iade} harcama`, iade && `${iade} iade`].filter(Boolean).join(', ');
-};
+const netTopla = l => l.reduce((t, i) => t + i.net, 0);
 
-// bol: tutarların bölüneceği ay sayısı (toplam görünümünde 1)
-function ozetCiz(islemler, bol) {
-  const g = {};
-  for (const i of islemler) if (i.say) (g[katBul(i)] ||= []).push(i);
-  if (!(acik in g)) acik = null;
-  const sirali = Object.entries(g).map(([k, l]) => [k, l, topla(l)]).sort((x, y) => y[2] - x[2]);
-  const arti = sirali.reduce((s, [, , t]) => s + Math.max(t, 0), 0) || 1;
-  const ac = k => { acik = acik === k ? null : k; ciz(); };
+// dolu: dönemde ekstresi olan ay sayısı; ort: tutarlar aylık ortalama gösterilsin mi
+function ozetCiz(hepsi, islemler, dolu, ort) {
+  const grupla = l => {
+    const g = {};
+    for (const i of l) if (i.net > 0) (g[katBul(i)] ||= []).push(i);
+    return g;
+  };
+  // Sıra bütün kayıtların toplamına göredir ve her dönemde aynıdır: ay değişince satırlar yer değiştirmez.
+  const sira = Object.entries(grupla(hepsi.flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+  const g = grupla(islemler);
+  const satirlar = sira.map(k => [k, g[k] || [], netTopla(g[k] || [])]);
+  const toplam = satirlar.reduce((s, [, , t]) => s + t, 0) || 1;
+  const iadeler = islemler.filter(i => i.say && i.tur === 'iade');
+  if (acik !== 'iade' && !sira.includes(acik)) acik = null;
+  const ac = k => { acik = acik === k ? null : k; yeniAcildi = true; ciz(); yeniAcildi = false; };
 
   // Şerit: toplamın kategorilere bölünüşü. Aynı bilgi listede yazılı olduğu için okuyucuya gizli.
-  $('serit').classList.toggle('secimli', !!acik);
-  $('serit').replaceChildren(...sirali.filter(([, , t]) => t > 0).map(([k, , t]) => {
+  $('serit').classList.toggle('secimli', !!g[acik]);
+  $('serit').replaceChildren(...satirlar.filter(([, , t]) => t > 0).map(([k, , t]) => {
     const p = el('span', katSinif(k) + (acik === k ? ' secili' : ''));
-    p.style.flexGrow = t / arti;
+    p.style.flexGrow = t / toplam;
     p.onclick = () => ac(k);
     return p;
   }));
 
-  $('ayOzet').replaceChildren(...sirali.map(([k, liste, tutar]) => {
-    const grup = el('div', 'grup' + (acik === k ? ' acik' : ''));
+  const yap = (k, simge, ad, alt, tutar, not, icerik) => {
+    const grup = el('div', 'grup' + (acik === k ? ' acik' : '') + (tutar ? '' : ' bosKat'));
     const b = el('button', 'ozet');
     b.setAttribute('aria-expanded', acik === k);
-    const orta = el('span', 'orta');
-    orta.append(el('b', '', katAd(k)), el('small', '', adet(liste)));
-    const sag = el('span', 'sagda');
-    sag.append(el('span', 'tutar' + (tutar < 0 ? ' eksi' : ''), para(Math.round(tutar / bol))), el('small', '', (bol > 1 ? 'ayda, ' : '') + `%${Math.round(Math.max(tutar, 0) / arti * 100)}`));
-    b.append(simgeYap(k), orta, sag, ikon('asagi'));
+    const orta = el('span', 'orta'), sag = el('span', 'sagda');
+    orta.append(el('b', '', ad), el('small', '', alt));
+    sag.append(el('span', 'tutar', para(tutar)), el('small', '', not));
+    b.append(simge, orta, sag, ikon('asagi'));
     b.onclick = () => ac(k);
     grup.append(b);
     if (acik === k) {
-      const alt = el('div', 'altListe');
-      // Satırlar gerçek tutardır; üstteki ortalamayla karışmasın.
-      if (bol > 1) alt.append(el('p', 'hesap', `Aşağıdakilerin toplamı ${para(tutar)}. ${bol} aya bölününce ayda ${para(Math.round(tutar / bol))}.`));
-      alt.append(...[...liste].sort(yeniden).map(i => satir(i, ay.slice(0, 4))));
-      grup.append(alt);
+      const liste = el('div', 'altListe' + (yeniAcildi ? ' hareketli' : ''));
+      liste.append(...icerik());
+      grup.append(liste);
     }
     return grup;
-  }));
+  };
+  const yil = ay.slice(0, 4);
+
+  $('ayOzet').replaceChildren(...satirlar.map(([k, liste, tutar]) => yap(k, simgeYap(k), katAd(k), `${liste.length} harcama`,
+    Math.round(tutar / (ort ? dolu : 1)), (ort ? 'ayda, ' : '') + `%${Math.round(tutar / toplam * 100)}`, () => [
+      // Satırlar gerçek tutardır; üstteki ortalamayla karışmasın.
+      ...(donem === '1' ? [] : [el('p', 'hesap', `Toplam ${para(tutar)}, ${dolu} aya bölününce ayda ${para(Math.round(tutar / dolu))}.`)]),
+      ...(liste.length ? [] : [el('p', 'hesap', 'Bu dönemde harcama yok.')]),
+      ...[...liste].sort(yeniden).map(i => satir({ ...i, tutar: i.net, not: i.iadeTutar ? `${para(i.iadeTutar)} iade edildi` : '' }, yil))
+    ])));
+
+  // İadeler ayrı durur; eşleşenler alışverişinden düşülmüştür, burada yalnız gösterilir.
+  const iadeVar = hepsi.some(e => e.islemler.some(i => i.say && i.tur === 'iade'));
+  $('iadeOzet').hidden = !iadeVar;
+  if (!iadeVar) return;
+  const simge = el('span', 'simge k-iade');
+  simge.append(ikon('iade'));
+  const bulunamayan = iadeler.filter(i => !i.es).length;
+  $('iadeOzet').replaceChildren(yap('iade', simge, 'İadeler', `${iadeler.length} iade`,
+    -iadeler.reduce((t, i) => t + i.tutar, 0), bulunamayan ? `${bulunamayan} eşleşmedi` : 'toplam', () => iadeler.length
+      ? [el('p', 'hesap', 'Eşleşen iade, alışverişinden düşülür. Eşleşmeyen iade harcama toplamını değiştirmez.'),
+        ...[...iadeler].sort(yeniden).map(i => satir({ ...i, tur: 'iadeListe', not: i.es
+          ? `${kisaGun(i.es.tarih, yil)} alışverişiyle eşleşti (${para(i.es.tutar)})` : 'Alışverişi bulunamadı, düşülmedi' }, yil))]
+      : [el('p', 'hesap', 'Bu dönemde iade yok.')]));
 }
 
 // ---- yedek ----

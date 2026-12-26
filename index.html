@@ -31,7 +31,7 @@
     <h2 id="onBaslik"></h2>
     <p id="onDenetim"></p>
     <p id="onVar" class="uyari"><i data-ikon="uyari"></i><span>Bu ekstre zaten kayıtlı. Kaydedersen eskisinin yerine geçer, çiftlenmez.</span></p>
-    <p class="ipucu">İşaretli satırlar harcama sayılır. İadeler düşülür, taksitlerin yalnız bu ayki kısmı sayılır.</p>
+    <p class="ipucu">İşaretli satırlar harcama sayılır. İadeler kaydedince alışverişleriyle eşleştirilir, taksitlerin yalnız bu ayki kısmı sayılır.</p>
     <div id="onListe" class="yuzey"></div>
     <div class="alt">
       <p><small>Toplam harcama</small><b id="onToplam" class="tutar"></b></p>
@@ -56,9 +56,10 @@
       </div>
       <p id="ayToplam"></p>
       <p id="ortalama" class="ipucu"></p>
-      <div id="gorunum" class="bolmeli" role="group" aria-label="Tutarlar" hidden><button id="gorToplam">Toplam</button><button id="gorOrtalama">Aylık ortalama</button></div>
+      <div id="gorunum" class="bolmeli" role="group" aria-label="Tutarlar"><button id="gorToplam">Toplam</button><button id="gorOrtalama">Aylık ortalama</button></div>
       <div id="serit" aria-hidden="true"></div>
       <div id="ayOzet" class="yuzey"></div>
+      <div id="iadeOzet" class="yuzey" hidden></div>
       <p class="ipucu">Kategori yanlışsa harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
       <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek alınmadı.</span><button id="yedekAc">Yedeklere bak</button></div>
       <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
