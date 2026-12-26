@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mehmet Karadeniz, 2026-2027">
+<meta name="theme-color" content="#00695c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:">
+<title>Param Nereye Gidiyor?</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <h1>Param Nereye Gidiyor? <small id="surum"></small></h1>
+  <button id="tema" aria-label="Gece/gündüz">🌙</button>
+  <button id="uygPaylas" aria-label="Uygulamayı paylaş">🔗</button>
+</header>
+<div id="yenile" hidden>Yeni sürüm hazır <button id="yenileDugme">Yenile</button></div>
+<main>
+  <h2>Maskele ve paylaş</h2>
+  <p>PDF veya fotoğraf telefonunda işlenir, hiçbir sunucuya gönderilmez.</p>
+  <label class="dugme">📄 Dosya seç<input id="dosya" type="file" accept="application/pdf,image/*" hidden></label>
+  <details>
+    <summary>Her zaman gizlenecekler (ad, soyad, adres…)</summary>
+    <textarea id="kelimeler" rows="4" placeholder="Her satıra bir tane yaz:&#10;Adın&#10;Soyadın&#10;Sokak adın"></textarea>
+  </details>
+  <section id="calisma" hidden>
+    <p id="uyari"></p>
+    <div class="arac">
+      <label><input type="checkbox" id="kutuModu"> ✏️ Kutu çiz</label>
+      <span id="sayi"></span>
+    </div>
+    <p class="ipucu">Gizlemeyi kaldırmak için kutuya dokun.</p>
+    <div id="sayfalar"></div>
+    <button id="hazirla">Hazırla</button>
+    <div id="sonuc" hidden>
+      <details id="metinKutu"><summary>Paylaşmadan önce metni kontrol et</summary><pre id="metin"></pre></details>
+      <div id="dugmeler"></div>
+    </div>
+  </section>
+</main>
+<footer>© Mehmet Karadeniz, 2026-2027</footer>
+<div id="bildirim" role="status" hidden></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

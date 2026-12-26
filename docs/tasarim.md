@@ -1,0 +1,18 @@
+# Param Nereye Gidiyor? — Tasarım
+
+Android PWA, GitHub Pages. Veri cihazda kalır, sunucuya gönderilmez. Gerçek ekstre repoya girmez.
+
+## Sıra
+- v0.1: PDF/fotoğraf al (Paylaş veya Dosya seç), maskele, geri paylaş.
+- v0.2: İlk banka okuyucusu, önizleme ve onay. Öncesinde ortak depolama (github.io origin) kararı.
+- Sonra: diğer iki banka; kategori (düzeltmeyi hatırlar), nakit ekleme, bütçe, taksit, abonelik/fatura,
+  çift yükleme engeli, kart borcu ve transferleri harcamadan ayırma, yedek/geri yükleme.
+
+## Maskeleme (v0.1)
+Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) yalnız metin: fotoğrafta çalışmaz.
+(3) ikisi birden: **seçildi**. Ayrı uygulama yerine Param Nerede içinde bir ekran.
+
+- Çıktı 1: karartma işlenmiş, yalnız resimden oluşan PDF (fotoğrafta JPEG).
+- Çıktı 2 (yalnız PDF): maskelenmiş metin + satır konumları (.txt).
+- Otomatik: TC no, kart no, IBAN, telefon, e-posta, 8+ haneli numara, kullanıcının yazdığı kelimeler.
+- Elle: kutu çiz; kutuya dokunup kaldır. Otomatik bulma garanti değildir, önizleme şart.
