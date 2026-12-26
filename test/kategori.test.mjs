@@ -13,4 +13,6 @@ test('düzeltme öncelikli ve numaradan bağımsız', () => {
   assert.equal(kategori('Xyz Ltd 002', d), 'ev');
   assert.equal(kategori('MİGROS', { migros: 'yok' }), 'market');
   assert.equal(kategori('__proto__', {}), 'diger');
+  assert.equal(kategori('MİGROS', { migros: 'o1' }, [{ id: 'o1', ad: 'Ev market', renk: 0 }]), 'o1');
+  assert.equal(kategori('MİGROS', { migros: 'o1' }, []), 'market');
 });

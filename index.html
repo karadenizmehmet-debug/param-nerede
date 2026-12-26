@@ -18,6 +18,7 @@
   <button id="uygPaylas" class="simgeli" aria-label="Uygulamayı paylaş"><i data-ikon="paylas"></i></button>
 </header>
 <div id="yenile" hidden><span>Yeni sürüm hazır</span><button id="yenileDugme">Yenile</button></div>
+<div id="guncelBant" class="tamam" role="status" hidden><i data-ikon="indir"></i><span id="guncelMesaj"></span><button id="guncelDugme">Güncelle</button></div>
 <main>
   <section id="secim" hidden>
     <h2 id="secimBaslik"></h2>
@@ -47,7 +48,7 @@
       <label for="dosya" class="dugme"><i data-ikon="belge"></i>PDF seç</label>
     </div>
     <div id="aylik" hidden>
-      <div id="donemler" role="group" aria-label="Dönem"></div>
+      <div id="donemler" class="bolmeli" role="group" aria-label="Dönem"></div>
       <div class="ay">
         <h2 id="ayAd"></h2>
         <button id="ayGeri" class="simgeli" aria-label="Önceki dönem"><i data-ikon="sol"></i></button>
@@ -55,12 +56,21 @@
       </div>
       <p id="ayToplam"></p>
       <p id="ortalama" class="ipucu"></p>
+      <div id="gorunum" class="bolmeli" role="group" aria-label="Tutarlar" hidden><button id="gorToplam">Toplam</button><button id="gorOrtalama">Aylık ortalama</button></div>
       <div id="serit" aria-hidden="true"></div>
       <div id="ayOzet" class="yuzey"></div>
       <p class="ipucu">Kategori yanlışsa harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
       <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek almadın.</span><button id="yedekAc">Yedek al</button></div>
       <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
     </div>
+    <details id="katKutu" class="yuzey">
+      <summary><i data-ikon="etiketler"></i>Kategorilerim<i data-ikon="asagi"></i></summary>
+      <div id="katListe"></div>
+      <div class="ic">
+        <p class="ipucu">Kategori ekledikten sonra harcamanın altındaki listeden seç.</p>
+        <button id="katEkle"><i data-ikon="arti"></i>Kategori ekle</button>
+      </div>
+    </details>
     <details id="yedekKutu" class="yuzey">
       <summary><i data-ikon="kalkan"></i>Yedek<i data-ikon="asagi"></i></summary>
       <div class="ic">
@@ -111,6 +121,15 @@
   <label class="ekle"><span><i data-ikon="arti"></i></span>Ekstre ekle<input id="dosya" type="file" accept="application/pdf,image/*"></label>
   <button id="sekmeMaske"><i data-ikon="gizle"></i>Maskele</button>
 </nav>
+<dialog id="adPencere" aria-labelledby="adBaslik">
+  <form id="adForm">
+    <h2 id="adBaslik"></h2>
+    <label for="adGir">Kategori adı</label>
+    <input id="adGir" type="text" maxlength="24" autocomplete="off" aria-describedby="adHata">
+    <p id="adHata" role="alert"></p>
+    <div><button type="button" id="adVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
+  </form>
+</dialog>
 <div id="bildirim" role="status" hidden></div>
 <script type="module" src="./app.js"></script>
 </body>

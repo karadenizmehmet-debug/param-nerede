@@ -1,6 +1,6 @@
 # Param Nereye Gidiyor? — Tasarım
 
-Android APK (web arayüzünü saran WebView, INTERNET izni yok); aynı kod GitHub Pages'te PWA olarak da çalışır.
+Android APK (web arayüzünü saran WebView); aynı kod GitHub Pages'te PWA olarak da çalışır.
 APK kendi deposunu kullandığı için github.io ortak depolama sorunu APK'da yoktur; harcama verisi yalnız APK'da tutulacak. Veri cihazda kalır, sunucuya gönderilmez. Gerçek ekstre repoya girmez.
 
 ## Sıra
@@ -28,5 +28,7 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Aynı banka + kart + ekstre tarihi yeniden gelirse eskisinin yerine geçer.
 - Google yedeği: yalnız `veri.json`, yalnız uçtan uca şifreleme varsa.
 - Kategori (v0.4): kayda yazılmaz, iş yeri adından hesaplanır (`kategori.js`); kullanıcı düzeltmesi `veri.kurallar` içinde, iş yeri bazında ve önceliklidir.
-- Dönem (v0.5): 1/3/6 ay seçili ayda biter; Yıl takvim yılıdır (`donem.js`). Ortalama yalnız kayıtlı aylara bölünür.
+- Dönem (v0.8): 1/3/6/12 ay seçili ayda biter, Tümü sınırsız (`donem.js`). Aylık ortalama görünümü yalnız ekstresi kayıtlı aylara bölünür.
+- Kullanıcı kategorileri (v0.8): `veri.kategoriler`; silinince o kategoriye bağlı düzeltmeler de silinir, harcamalar hazır kategorisine döner.
 - Görünüm (v0.7): toplamın altındaki şerit kategorilere bölünüşü gösterir; kategori renkleri banknot tonlarından, şeritte ve listede aynıdır. Ana işlemler altta. Yazı tipi Red Hat (OFL), simgeler Lucide (ISC); ikisi de uygulamanın içinde.
+- Güncelleme (v0.8): `Guncelleyici.java` Release'teki `surum.json`'a bakar, APK'yı indirip SHA-256 ile doğrular, dokununca kurar. İnternet izni bu yüzden eklendi; WebView ağa kapalı, başka ağ kodu olmadığını CI denetler.

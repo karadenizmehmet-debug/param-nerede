@@ -32,9 +32,13 @@ export function anahtar(isyeri) {
   return s.split(/\s+/).filter(k => !/\d/.test(k)).join(' ') || s;
 }
 
-export function kategori(isyeri, duzeltmeler = {}) {
+// ozel: kullanıcının eklediği kategoriler [{id, ad, renk}]
+export function kategori(isyeri, duzeltmeler = {}, ozel = []) {
   const a = anahtar(isyeri);
-  if (Object.hasOwn(duzeltmeler, a) && Object.hasOwn(KATEGORILER, duzeltmeler[a])) return duzeltmeler[a];
+  if (Object.hasOwn(duzeltmeler, a)) {
+    const k = duzeltmeler[a];
+    if (Object.hasOwn(KATEGORILER, k) || ozel.some(o => o.id === k)) return k;
+  }
   const s = sadele(isyeri);
   const k = KURALLAR.find(([, re]) => re.test(s));
   return k ? k[0] : 'diger';

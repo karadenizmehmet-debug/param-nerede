@@ -28,6 +28,8 @@ import android.widget.FrameLayout;
 
 import androidx.core.content.FileProvider;
 
+import org.json.JSONArray;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -46,6 +48,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout cerceve;
     private ValueCallback<Uri[]> secim;
+    private Guncelleyici guncelleyici;
+    private volatile String guncelDurum = ""; // sayfa yüklenmeden gelen son durum
     private volatile Uri gelen; // Paylaş ile gelen, henüz okunmamış dosya
 
     @Override
@@ -57,6 +61,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setBlockNetworkLoads(true); // sayfa internete çıkamaz; dosyalar APK içinden gelir
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.addJavascriptInterface(new Kopru(), "Android");
@@ -77,6 +82,23 @@ public class MainActivity extends Activity {
         }
         setContentView(cerceve);
         web.loadUrl(KOK + "index.html");
+
+        guncelleyici = new Guncelleyici(this, (asama, mesaj, yuzde) -> {
+            guncelDurum = new JSONArray().put(asama.name()).put(mesaj).put(yuzde).toString();
+            web.evaluateJavascript("window.guncelleme && window.guncelleme(" + guncelDurum + ")", null);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        guncelleyici.bak();
+    }
+
+    @Override
+    protected void onDestroy() {
+        guncelleyici.kapat();
+        super.onDestroy();
     }
 
     @Override
@@ -248,6 +270,17 @@ public class MainActivity extends Activity {
             } catch (IOException | RuntimeException h) {
                 return false;
             }
+        }
+
+        @JavascriptInterface
+        public String guncelDurum() {
+            return guncelDurum;
+        }
+
+        /** Hazırsa kurar, değilse yeni sürüme bakar. */
+        @JavascriptInterface
+        public void guncelle() {
+            runOnUiThread(() -> guncelleyici.dokun());
         }
 
         /** Durum ve gezinme çubuğu arka planını sayfanın temasına uydurur. */

@@ -6,7 +6,7 @@ import { ekstreOku } from './ekstre.js';
 import { onizle } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.7.0';
+const APP_VERSION = '0.8.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -44,6 +44,27 @@ $('uygPaylas').onclick = async () => {
 };
 $('surum').textContent = 'v' + APP_VERSION;
 $('guncelle').href = APK_ADRES;
+
+// ---- uygulama içi güncelleme (Android: Guncelleyici.java) ----
+if (APK?.guncelle) {
+  $('guncelle').removeAttribute('href');
+  $('guncelle').setAttribute('role', 'button');
+  $('guncelle').tabIndex = 0;
+  $('guncelle').textContent = 'Güncelleme var mı bak';
+  $('guncelle').onclick = () => { bildir('Bakılıyor…'); APK.guncelle(); };
+  $('guncelle').onkeydown = e => { if (e.key === 'Enter') $('guncelle').click(); };
+  $('guncelDugme').onclick = () => APK.guncelle();
+  window.guncelleme = ([asama, mesaj]) => {
+    $('guncelBant').hidden = asama === 'YOK' || asama === 'GUNCEL';
+    if (asama === 'GUNCEL') bildir(mesaj);
+    $('guncelMesaj').textContent = mesaj;
+    $('guncelBant').className = asama === 'HATA' ? 'uyari' : 'tamam';
+    $('guncelDugme').hidden = asama === 'INIYOR' || asama === 'KURULUYOR';
+    $('guncelDugme').textContent = asama === 'HATA' ? 'Yeniden dene' : 'Güncelle';
+  };
+  const d = APK.guncelDurum();
+  if (d) window.guncelleme(JSON.parse(d));
+}
 
 // ---- ekranlar ----
 function goster(ekran) {

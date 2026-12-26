@@ -17,6 +17,8 @@
 /* Kategori renkleri: banknot tonları. Şeritte ve listede aynı. */
 .k-market{--k:#2b8453} .k-yemek{--k:#cf5f22} .k-fatura{--k:#2f6fb7} .k-abonelik{--k:#7a5bb5} .k-alisveris{--k:#b0740a}
 .k-giyim{--k:#a8325c} .k-ulasim{--k:#50697a} .k-saglik{--k:#d03c3c} .k-egitim{--k:#1a8496} .k-ev{--k:#8a5a3b}
+/* kullanıcının eklediği kategoriler */
+.k-ozel0{--k:#5b861f} .k-ozel1{--k:#0f7aa8} .k-ozel2{--k:#96500f} .k-ozel3{--k:#8440c6} .k-ozel4{--k:#b03c22} .k-ozel5{--k:#2c7a71} .k-ozel6{--k:#973a75} .k-ozel7{--k:#5a606c}
 .k-cocuk{--k:#cc5780} .k-sigorta{--k:#4a55a8} .k-eglence{--k:#a84aa8} .k-banka{--k:#6a762e} .k-diger{--k:#75827e}
 
 * { box-sizing:border-box; }
@@ -49,9 +51,9 @@ button:disabled { opacity:.35; }
 
 /* dönem */
 #aylik { display:grid; grid-template-columns:minmax(0,1fr); }
-#donemler { display:flex; padding:4px; border-radius:14px; background:var(--basili); }
-#donemler button { flex:1; min-height:44px; padding:4px; border-radius:10px; background:transparent; color:var(--soluk); }
-#donemler .secili { background:var(--secili); color:var(--yazi); }
+.bolmeli { display:flex; padding:4px; border-radius:14px; background:var(--basili); }
+.bolmeli button { flex:1; min-height:44px; padding:4px; border-radius:10px; background:transparent; color:var(--soluk); }
+.bolmeli .secili { background:var(--secili); color:var(--yazi); }
 .ay { display:flex; align-items:center; margin:14px -12px 0 0; }
 .ay h2 { flex:1; font-size:1.05rem; font-weight:600; color:var(--soluk); }
 #ayToplam { font:800 clamp(2.3rem,12vw,3.1rem)/1.05 var(--rakam); letter-spacing:-.025em; }
@@ -72,7 +74,7 @@ button:disabled { opacity:.35; }
 .eksi { color:var(--iyi); }
 .ozet { width:100%; min-height:64px; padding:10px 12px; gap:12px; border-radius:0; background:transparent; color:var(--yazi); font-weight:400; }
 .ozet > .ikon { width:18px; height:18px; color:var(--soluk); transition:transform .18s; }
-.simge { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:10px; background:var(--k); color:#fff; }
+.simge { display:grid; place-items:center; width:40px; height:40px; flex:none; border-radius:10px; background:var(--k); color:#fff; font:700 1.15rem var(--rakam); }
 .simge .ikon { width:21px; height:21px; }
 .grup + .grup { border-top:1px solid var(--cizgi); }
 .acik .ozet { background:var(--basili); }
@@ -101,15 +103,29 @@ details[open] > summary .ikon:last-child { transform:rotate(180deg); }
 #aylik details { margin-top:12px; }
 .ic { display:grid; gap:8px; padding:2px 14px 14px; }
 .ic label { font-weight:500; margin-top:6px; }
-input[type=password], textarea { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
+input[type=password], input[type=text], textarea { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
+
+#gorunum { margin-top:14px; }
+#katListe { border-top:1px solid var(--cizgi); }
+#katListe:empty { display:none; }
+#katListe .islem { padding-right:4px; }
+#katListe .simgeli { margin-left:-10px; color:var(--soluk); }
+#katListe + .ic { padding-top:10px; }
+dialog { width:min(360px,calc(100vw - 32px)); padding:20px; border:0; border-radius:18px; background:var(--yuzey); color:var(--yazi); }
+dialog::backdrop { background:rgb(6 16 14 / .55); }
+dialog form { display:grid; gap:8px; }
+dialog form > div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+dialog label { margin-top:6px; font-weight:500; }
+#adHata { min-height:1.4em; font-size:.88rem; color:var(--uyari); }
 
 /* bildirimler */
 .uyari, .tamam { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; overflow-wrap:anywhere; background:var(--uyariZemin); color:var(--uyari); }
 .uyari span, .tamam span { flex:1; min-width:0; }
 .tamam { background:var(--iyiZemin); color:var(--iyi); }
-.uyari button { min-height:44px; padding:0 6px; background:transparent; color:inherit; text-decoration:underline; text-underline-offset:3px; }
+.uyari button, .tamam button { min-height:44px; padding:0 6px; background:transparent; color:inherit; text-decoration:underline; text-underline-offset:3px; }
 #bildirim { position:fixed; left:16px; right:16px; bottom:96px; z-index:5; padding:14px 16px; border-radius:12px; background:var(--yazi); color:var(--zemin); }
 .odak #bildirim { bottom:140px; }
+#guncelBant { max-width:608px; margin:4px 16px 8px; }
 #yenile { display:flex; align-items:center; justify-content:space-between; padding:4px 16px; background:var(--iyiZemin); color:var(--iyi); }
 
 /* boş ekran, seçim, önizleme */

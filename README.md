@@ -2,7 +2,7 @@
 
 Telefonda çalışan harcama takip uygulaması (PWA). Veriler cihazda kalır.
 
-APK: `android/` (web dosyalarını saran WebView, INTERNET izni yok). GitHub Actions derler, `APK_ANAHTAR` secret'ı ile imzalar.
+APK: `android/` (web dosyalarını saran WebView; internet izni yalnız `Guncelleyici.java` içindir, WebView ağa kapalıdır). GitHub Actions derler, `APK_ANAHTAR` secret'ı ile imzalar.
 
 Sürüm: `app.js` → `APP_VERSION` ve `sw.js` → `CACHE` birlikte artar.
 

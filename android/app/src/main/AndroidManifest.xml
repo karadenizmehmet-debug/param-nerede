@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- INTERNET izni bilerek yok: uygulama kendisi hiçbir yere veri gönderemez.
+<!-- İnternet yalnız Guncelleyici.java içindir. Harcamaların göründüğü WebView ağa kapalıdır (setBlockNetworkLoads + CSP).
      Google yedeğini Android alır: yalnız veri.json, yalnız uçtan uca şifreleme varsa. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <application
         android:label="Param Nerede"
         android:icon="@mipmap/ic_launcher"

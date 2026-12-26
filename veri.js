@@ -1,8 +1,9 @@
 // Harcama kaydı: APK'nın özel klasöründeki veri.json. Tarayıcı sürümünde kayıt yoktur.
 import { APK } from './ortak.js';
 
+// kategoriler: kullanıcının eklediği [{id:'o1', ad, renk}]
 // kurallar: kullanıcının kategori düzeltmeleri {iş yeri anahtarı: kategori}
-const BOS = () => ({ surum: 1, ekstreler: [], kurallar: {}, sonYedek: null });
+const BOS = () => ({ surum: 1, ekstreler: [], kurallar: {}, kategoriler: [], sonYedek: null });
 export let veri = BOS();
 export let bozuk = false; // okunamayan kaydın üstüne yazma
 
@@ -10,7 +11,8 @@ function dogrula(v) {
   if (!v || v.surum !== 1 || !Array.isArray(v.ekstreler) ||
       !v.ekstreler.every(e => typeof e.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.tarih) && Array.isArray(e.islemler) &&
         e.islemler.every(i => Number.isInteger(i.tutar) && typeof i.isyeri === 'string'))) throw new Error('geçersiz kayıt');
-  return { ...v, kurallar: v.kurallar && typeof v.kurallar === 'object' ? v.kurallar : {} };
+  return { ...v, kurallar: v.kurallar && typeof v.kurallar === 'object' ? v.kurallar : {},
+    kategoriler: (Array.isArray(v.kategoriler) ? v.kategoriler : []).filter(k => /^o\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.renk)) };
 }
 
 export function yukle() {
@@ -39,6 +41,20 @@ export const ekstreKaydet = e => kaydet({
 });
 export const ekstreSil = id => kaydet({ ...veri, ekstreler: veri.ekstreler.filter(e => e.id !== id) });
 export const kuralKaydet = (anahtar, kategori) => kaydet({ ...veri, kurallar: { ...veri.kurallar, [anahtar]: kategori } });
+// ---- kullanıcının kategorileri ----
+export const RENK_SAYISI = 8;
+// isyeri verilirse o iş yeri aynı anda yeni kategoriye bağlanır.
+export function kategoriEkle(ad, isyeri) {
+  const no = 1 + Math.max(0, ...veri.kategoriler.map(k => Number(k.id.slice(1))));
+  const id = 'o' + no;
+  return kaydet({ ...veri, kategoriler: [...veri.kategoriler, { id, ad, renk: (no - 1) % RENK_SAYISI }],
+    kurallar: isyeri ? { ...veri.kurallar, [isyeri]: id } : veri.kurallar });
+}
+export const kategoriAdi = (id, ad) => kaydet({ ...veri, kategoriler: veri.kategoriler.map(k => k.id === id ? { ...k, ad } : k) });
+// Silinen kategorideki iş yerleri kendi hazır kategorisine döner.
+export const kategoriSil = id => kaydet({ ...veri, kategoriler: veri.kategoriler.filter(k => k.id !== id),
+  kurallar: Object.fromEntries(Object.entries(veri.kurallar).filter(([, k]) => k !== id)) });
+
 export const yedekAlindi = () => kaydet({ ...veri, sonYedek: new Date().toISOString().slice(0, 10) });
 
 // ---- şifreli yedek: PBKDF2-SHA256 + AES-256-GCM ----
