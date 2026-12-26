@@ -1,10 +1,12 @@
 // Harcama ekranı: ekstre önizleme, aylık liste, yedek.
 import { $, APK, base64, bildir } from './ortak.js';
 import * as v from './veri.js';
+import { KATEGORILER, anahtar, kategori } from './kategori.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
 const gun = t => t.split('-').reverse().join('.');
 const ayAdi = a => new Date(a + '-15T12:00:00').toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+const katBul = i => kategori(i.isyeri, v.veri.kurallar);
 const topla = l => l.filter(i => i.say).reduce((t, i) => t + i.tutar, 0);
 
 function el(etiket, sinif, metin) {
@@ -12,6 +14,20 @@ function el(etiket, sinif, metin) {
   if (sinif) e.className = sinif;
   if (metin !== undefined) e.textContent = metin;
   return e;
+}
+
+// Kategori seçici: düzeltme aynı iş yerinin bütün harcamalarına uygulanır ve hatırlanır.
+function katSecici(i) {
+  const s = el('select', 'kat');
+  s.setAttribute('aria-label', `${i.isyeri} kategorisi`);
+  for (const [k, ad] of Object.entries(KATEGORILER)) s.append(new Option(ad, k));
+  s.value = katBul(i);
+  s.onchange = () => {
+    const k = s.value;
+    bildir(v.kuralKaydet(anahtar(i.isyeri), k) ? `${i.isyeri} artık hep: ${KATEGORILER[k]}` : 'Kaydedilemedi');
+    ciz();
+  };
+  return s;
 }
 
 function satir(i, kutu) {
@@ -22,6 +38,7 @@ function satir(i, kutu) {
   const ek = [gun(i.tarih), i.yer, i.taksit && `taksit ${i.taksit[0]}/${i.taksit[1]}`,
     i.tur === 'iade' && 'iade', i.tur === 'odeme' && 'kart ödemesi'].filter(Boolean);
   orta.append(el('small', '', ek.join(' · ')));
+  if (i.tur !== 'odeme') orta.append(kutu ? el('small', 'katAd', KATEGORILER[katBul(i)]) : katSecici(i));
   s.append(orta, el('span', 'tutar', para(i.tutar)));
   return s;
 }
@@ -54,6 +71,7 @@ $('onKaydet').onclick = () => {
   const { fark, okunamayan, ...kayit } = taslak;
   if (!v.ekstreKaydet(kayit)) return bildir('Kaydedilemedi');
   ay = kayit.tarih.slice(0, 7);
+  suz = null;
   bildir('Kaydedildi');
   kapat();
 };
@@ -66,6 +84,7 @@ function kapat() {
 
 // ---- aylık liste ----
 let ay = null;
+let suz = null; // seçili kategori
 const aylar = () => [...new Set(v.veri.ekstreler.map(e => e.tarih.slice(0, 7)))].sort();
 
 export function ciz() {
@@ -83,11 +102,12 @@ export function ciz() {
   const n = a.indexOf(ay);
   $('ayGeri').disabled = n === 0;
   $('ayIleri').disabled = n === a.length - 1;
-  $('ayGeri').onclick = () => { ay = a[n - 1]; ciz(); };
-  $('ayIleri').onclick = () => { ay = a[n + 1]; ciz(); };
+  $('ayGeri').onclick = () => { ay = a[n - 1]; suz = null; ciz(); };
+  $('ayIleri').onclick = () => { ay = a[n + 1]; suz = null; ciz(); };
   $('ayAd').textContent = ayAdi(ay);
   const ekstreler = v.veri.ekstreler.filter(e => e.tarih.startsWith(ay));
   $('ayToplam').textContent = para(topla(ekstreler.flatMap(e => e.islemler)));
+  ozetCiz(ekstreler.flatMap(e => e.islemler));
   $('ayListe').replaceChildren(...ekstreler.flatMap(e => {
     const bas = el('div', 'ekstreBas');
     bas.append(el('span', '', `${e.banka} · borç ${para(e.borc)}` + (e.sonOdeme ? ` · son ödeme ${gun(e.sonOdeme)}` : '')));
@@ -98,8 +118,30 @@ export function ciz() {
       ciz();
     };
     bas.append(sil);
-    return [bas, ...[...e.islemler].sort((x, y) => x.tarih < y.tarih ? 1 : -1).map(i => satir(i))];
+    return [bas, ...e.islemler.filter(i => !suz || (i.say && katBul(i) === suz)).sort((x, y) => x.tarih < y.tarih ? 1 : -1).map(i => satir(i))];
   }));
+}
+
+function ozetCiz(islemler) {
+  const t = {};
+  for (const i of islemler) if (i.say) t[katBul(i)] = (t[katBul(i)] || 0) + i.tutar;
+  if (suz && !(suz in t)) suz = null;
+  const sirali = Object.entries(t).sort((x, y) => y[1] - x[1]);
+  const arti = sirali.reduce((s, [, k]) => s + Math.max(k, 0), 0) || 1;
+  $('ayOzet').replaceChildren(...sirali.map(([k, tutar]) => {
+    const oran = Math.max(tutar, 0) / arti * 100;
+    const b = el('button', 'ozet' + (suz === k ? ' secili' : ''));
+    b.setAttribute('aria-pressed', suz === k);
+    const cubuk = el('span', 'cubuk');
+    cubuk.append(el('i'));
+    cubuk.firstChild.style.width = oran + '%';
+    b.append(el('span', '', KATEGORILER[k]), el('span', 'tutar', `${para(tutar)} · %${Math.round(oran)}`), cubuk);
+    b.onclick = () => { suz = suz === k ? null : k; ciz(); };
+    return b;
+  }));
+  $('suzgec').hidden = !suz;
+  $('suzgec').textContent = suz ? `Yalnız ${KATEGORILER[suz]} gösteriliyor · hepsini göster` : '';
+  $('suzgec').onclick = () => { suz = null; ciz(); };
 }
 
 // ---- yedek ----

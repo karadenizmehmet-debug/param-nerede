@@ -26,3 +26,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Denetim: önceki bakiye + tüm satırlar = ekstre borcu. Tutmazsa önizleme uyarır.
 - Aynı banka + kart + ekstre tarihi yeniden gelirse eskisinin yerine geçer.
 - Google yedeği: yalnız `veri.json`, yalnız uçtan uca şifreleme varsa.
+- Kategori (v0.4): kayda yazılmaz, iş yeri adından hesaplanır (`kategori.js`); kullanıcı düzeltmesi `veri.kurallar` içinde, iş yeri bazında ve önceliklidir.

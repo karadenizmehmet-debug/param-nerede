@@ -1,7 +1,8 @@
 // Harcama kaydı: APK'nın özel klasöründeki veri.json. Tarayıcı sürümünde kayıt yoktur.
 import { APK } from './ortak.js';
 
-const BOS = () => ({ surum: 1, ekstreler: [], sonYedek: null });
+// kurallar: kullanıcının kategori düzeltmeleri {iş yeri anahtarı: kategori}
+const BOS = () => ({ surum: 1, ekstreler: [], kurallar: {}, sonYedek: null });
 export let veri = BOS();
 export let bozuk = false; // okunamayan kaydın üstüne yazma
 
@@ -9,7 +10,7 @@ function dogrula(v) {
   if (!v || v.surum !== 1 || !Array.isArray(v.ekstreler) ||
       !v.ekstreler.every(e => typeof e.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.tarih) && Array.isArray(e.islemler) &&
         e.islemler.every(i => Number.isInteger(i.tutar) && typeof i.isyeri === 'string'))) throw new Error('geçersiz kayıt');
-  return v;
+  return { ...v, kurallar: v.kurallar && typeof v.kurallar === 'object' ? v.kurallar : {} };
 }
 
 export function yukle() {
@@ -37,6 +38,7 @@ export const ekstreKaydet = e => kaydet({
   ...veri, ekstreler: [...veri.ekstreler.filter(x => x.id !== e.id), e].sort((a, b) => a.tarih < b.tarih ? -1 : 1)
 });
 export const ekstreSil = id => kaydet({ ...veri, ekstreler: veri.ekstreler.filter(e => e.id !== id) });
+export const kuralKaydet = (anahtar, kategori) => kaydet({ ...veri, kurallar: { ...veri.kurallar, [anahtar]: kategori } });
 export const yedekAlindi = () => kaydet({ ...veri, sonYedek: new Date().toISOString().slice(0, 10) });
 
 // ---- şifreli yedek: PBKDF2-SHA256 + AES-256-GCM ----
