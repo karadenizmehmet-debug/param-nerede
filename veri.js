@@ -1,0 +1,70 @@
+// Harcama kaydı: APK'nın özel klasöründeki veri.json. Tarayıcı sürümünde kayıt yoktur.
+import { APK } from './ortak.js';
+
+const BOS = () => ({ surum: 1, ekstreler: [], sonYedek: null });
+export let veri = BOS();
+export let bozuk = false; // okunamayan kaydın üstüne yazma
+
+function dogrula(v) {
+  if (!v || v.surum !== 1 || !Array.isArray(v.ekstreler) ||
+      !v.ekstreler.every(e => typeof e.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.tarih) && Array.isArray(e.islemler) &&
+        e.islemler.every(i => Number.isInteger(i.tutar) && typeof i.isyeri === 'string'))) throw new Error('geçersiz kayıt');
+  return v;
+}
+
+export function yukle() {
+  if (!APK) return;
+  try {
+    const s = APK.veriOku();
+    veri = s ? dogrula(JSON.parse(s)) : BOS();
+  } catch (h) {
+    console.error(h);
+    bozuk = true;
+  }
+}
+
+function kaydet(yeni) {
+  if (!APK || bozuk) return false;
+  if (!APK.veriYaz(JSON.stringify(yeni))) return false;
+  veri = yeni;
+  return true;
+}
+
+export const ekstreId = e => [e.banka, e.kart, e.tarih].join('|');
+export const kayitliMi = id => veri.ekstreler.some(e => e.id === id);
+// Aynı ekstre yeniden gelirse eskisinin yerine geçer; çiftlenmez.
+export const ekstreKaydet = e => kaydet({
+  ...veri, ekstreler: [...veri.ekstreler.filter(x => x.id !== e.id), e].sort((a, b) => a.tarih < b.tarih ? -1 : 1)
+});
+export const ekstreSil = id => kaydet({ ...veri, ekstreler: veri.ekstreler.filter(e => e.id !== id) });
+export const yedekAlindi = () => kaydet({ ...veri, sonYedek: new Date().toISOString().slice(0, 10) });
+
+// ---- şifreli yedek: PBKDF2-SHA256 + AES-256-GCM ----
+const TUR = 600000;
+const b64 = b => btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c)).join(''));
+const coz64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function anahtar(sifre, tuz, tur) {
+  const ham = await crypto.subtle.importKey('raw', new TextEncoder().encode(sifre), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: tuz, iterations: tur }, ham,
+    { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+export async function yedekle(sifre) {
+  const tuz = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const sifreli = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await anahtar(sifre, tuz, TUR),
+    new TextEncoder().encode(JSON.stringify(veri)));
+  return JSON.stringify({ uygulama: 'param-nerede', yedek: 1, tur: TUR, tuz: b64(tuz), iv: b64(iv), veri: b64(sifreli) });
+}
+
+export async function yedekCoz(metin, sifre) {
+  const y = JSON.parse(metin);
+  if (y.uygulama !== 'param-nerede' || y.yedek !== 1 || !(y.tur >= 100000 && y.tur <= 5000000)) throw new Error('yedek değil');
+  const acik = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: coz64(y.iv) }, await anahtar(sifre, coz64(y.tuz), y.tur), coz64(y.veri));
+  return dogrula(JSON.parse(new TextDecoder().decode(acik)));
+}
+
+export function geriYukle(yeni) {
+  bozuk = false; // kullanıcı bilerek değiştiriyor
+  return kaydet(yeni);
+}

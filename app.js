@@ -1,14 +1,15 @@
 import * as pdfjs from './vendor/pdf.min.mjs';
 import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
+import { $, APK, base64, bildir } from './ortak.js';
+import { ekstreOku } from './ekstre.js';
+import { onizle } from './harcama.js';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
-const APK = window.Android; // yalnız Android uygulamasında dolu
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
 
-const $ = id => document.getElementById(id);
 // github.io altındaki diğer uygulamalarla karışmasın diye anahtarlar 'pn_' ile başlar.
 const oku = k => { try { return localStorage.getItem('pn_' + k); } catch { return null; } };
 const sakla = (k, v) => { try { localStorage.setItem('pn_' + k, v); } catch { /* gizli sekme */ } };
@@ -16,14 +17,6 @@ const sakla = (k, v) => { try { localStorage.setItem('pn_' + k, v); } catch { /*
 let sayfalar = [];   // {canvas, gorunum, ptEn, ptBoy, satirlar, otomatik[], elle[], kaldirilan:Set}
 let pdfMi = false;
 let hazir = [];      // paylaşılacak File listesi
-
-function bildir(metin) {
-  const b = $('bildirim');
-  b.textContent = metin;
-  b.hidden = false;
-  clearTimeout(bildir.t);
-  bildir.t = setTimeout(() => { b.hidden = true; }, 3500);
-}
 
 // ---- tema, paylaş ----
 function temaUygula(t) {
@@ -46,6 +39,26 @@ $('uygPaylas').onclick = async () => {
 };
 $('surum').textContent = 'v' + APP_VERSION;
 $('guncelle').href = APK_ADRES;
+
+// ---- ekranlar ----
+function goster(ekran) {
+  for (const id of ['harcama', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
+  $('sekmeHarcama').classList.toggle('secili', ekran === 'harcama');
+  $('sekmeMaske').classList.toggle('secili', ekran === 'maske');
+  scrollTo(0, 0);
+}
+$('sekmeHarcama').onclick = () => goster('harcama');
+$('sekmeMaske').onclick = () => goster('maske');
+
+let ekstre = null;
+$('secHarcama').onclick = () => { onizle(ekstre, () => goster('harcama')); goster('onizleme'); };
+$('secMaske').onclick = () => goster('maske');
+
+// Satırı sütunlarına ayırır (null = sütun arası boşluk).
+const parcala = s => s.kutular.reduce((p, k, i) => {
+  if (k) p[p.length - 1] += s.metin[i]; else p.push('');
+  return p;
+}, ['']).map(t => t.trim());
 
 // ---- kelimeler ----
 $('kelimeler').value = oku('kelimeler') || '';
@@ -250,7 +263,14 @@ async function ac(dosya) {
     ? 'Otomatik bulma her şeyi yakalamayabilir. Her sayfayı kontrol et; logo, karekod ve barkodu elle kapat.'
     : 'Bu dosyada okunabilir yazı yok: gizlenecek yerleri "Kutu çiz" ile elle kapat.';
   degisti();
+  ekstre = APK && metinVar
+    ? ekstreOku(sayfalar.flatMap(s => s.satirlar.map(r => ({ metin: r.metin, parcalar: parcala(r) }))))
+    : null;
+  if (ekstre && !(ekstre.tarih && ekstre.islemler.length)) ekstre = null;
+  if (ekstre) $('secimBaslik').textContent = `${ekstre.banka} kredi kartı ekstresi`;
+  goster(ekstre ? 'secim' : 'maske');
 }
+goster(APK ? 'harcama' : 'maske');
 $('dosya').onchange = e => { ac(e.target.files[0]); e.target.value = ''; };
 
 // ---- çıktı ----
@@ -264,13 +284,6 @@ async function karartilmis(s) {
   for (const k of kutular(s)) x.fillRect(Math.floor(k.x), Math.floor(k.y), Math.ceil(k.w) + 1, Math.ceil(k.h) + 1);
   return blobAl(c);
 }
-
-const base64 = f => new Promise((ok, hata) => {
-  const r = new FileReader();
-  r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1));
-  r.onerror = () => hata(r.error);
-  r.readAsDataURL(f);
-});
 
 // Merkezi bir kutunun içinde kalan her karakter █ olur; elle çizilen kutular da geçerli.
 function maskeliMetin() {

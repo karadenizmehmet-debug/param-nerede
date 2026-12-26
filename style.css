@@ -25,3 +25,25 @@ footer a { color:var(--ana); display:inline-block; padding:12px; }
 footer { text-align:center; padding:16px; }
 #yenile { padding:8px 12px; background:var(--yuzey); }
 #bildirim { position:fixed; left:12px; right:12px; bottom:16px; padding:12px; border-radius:10px; background:#222; color:#fff; text-align:center; z-index:3; }
+nav { display:flex; background:var(--yuzey); border-bottom:1px solid var(--cizgi); }
+nav button { flex:1; border-radius:0; background:transparent; color:var(--yazi); }
+nav .secili { border-bottom:3px solid var(--ana); font-weight:600; }
+main .ikinci { background:transparent; color:var(--ana); border:1px solid var(--ana); }
+input[type=password] { width:100%; min-height:44px; margin:4px 0; padding:8px; font:inherit; background:var(--zemin); color:var(--yazi); border:1px solid var(--cizgi); border-radius:8px; }
+.uyari, .tamam { padding:10px; border-radius:10px; border:1px solid #ef6c00; overflow-wrap:anywhere; }
+.tamam { border-color:var(--ana); }
+.islem { display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 4px; border-bottom:1px solid var(--cizgi); }
+.islem input { width:22px; height:22px; flex:none; }
+.orta { flex:1; min-width:0; }
+.orta b { display:block; font-weight:500; overflow-wrap:anywhere; }
+.orta small { opacity:.75; }
+.tutar { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.sayilmaz { opacity:.5; }
+.sayilmaz .tutar { text-decoration:line-through; }
+.alt { position:sticky; bottom:0; padding:8px 0; background:var(--zemin); }
+.ay { display:flex; align-items:center; }
+.ay h2 { flex:1; text-align:center; }
+.ay button, main .kucuk { width:auto; }
+main .kucuk { margin:0; background:transparent; color:var(--ana); }
+.buyuk { margin:0; font-size:1.8rem; font-weight:700; text-align:center; }
+.ekstreBas { display:flex; justify-content:space-between; align-items:center; font-size:.85rem; margin-top:8px; }

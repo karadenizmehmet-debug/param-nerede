@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['*.js', index.html, style.css, manifest.json, vendor/**, icons/**, android/**, .github/workflows/apk.yml]
+    paths: ['*.js', index.html, style.css, manifest.json, vendor/**, test/**, icons/**, android/**, .github/workflows/apk.yml]
 
 permissions:
   contents: write
@@ -16,6 +16,8 @@ jobs:
       SURUM_KODU: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+      - name: Okuyucu testleri
+        run: node --test test/*.test.mjs
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4

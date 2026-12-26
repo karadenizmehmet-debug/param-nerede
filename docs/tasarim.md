@@ -5,7 +5,8 @@ APK kendi deposunu kullandığı için github.io ortak depolama sorunu APK'da yo
 
 ## Sıra
 - v0.1: PDF/fotoğraf al (Paylaş veya Dosya seç), maskele, geri paylaş.
-- v0.2: İlk banka okuyucusu, önizleme ve onay. Öncesinde ortak depolama (github.io origin) kararı.
+- v0.2: APK.
+- v0.3: Enpara kredi kartı okuyucusu, önizleme ve onay, aylık liste, çift yükleme engeli, Google yedeği + şifreli yedek dosyası.
 - Sonra: diğer iki banka; kategori (düzeltmeyi hatırlar), nakit ekleme, bütçe, taksit, abonelik/fatura,
   çift yükleme engeli, kart borcu ve transferleri harcamadan ayırma, yedek/geri yükleme.
 
@@ -17,3 +18,11 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Çıktı 2 (yalnız PDF): maskelenmiş metin + satır konumları (.txt).
 - Otomatik: TC no, kart no, IBAN, telefon, e-posta, 8+ haneli numara, kullanıcının yazdığı kelimeler.
 - Elle: kutu çiz; kutuya dokunup kaldır. Otomatik bulma garanti değildir, önizleme şart.
+
+## Harcama kaydı (v0.3)
+- Kayıt APK özel klasöründe `veri.json`; tutarlar kuruş (tam sayı).
+- Ay = ekstre tarihinin ayı. Taksitte yalnız o ekstreye yansıyan taksit sayılır.
+- Kart borcu ödemesi sayılmaz, iade düşülür; kullanıcı önizlemede değiştirebilir.
+- Denetim: önceki bakiye + tüm satırlar = ekstre borcu. Tutmazsa önizleme uyarır.
+- Aynı banka + kart + ekstre tarihi yeniden gelirse eskisinin yerine geçer.
+- Google yedeği: yalnız `veri.json`, yalnız uçtan uca şifreleme varsa.

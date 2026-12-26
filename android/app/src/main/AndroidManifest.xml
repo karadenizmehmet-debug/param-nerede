@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- INTERNET izni bilerek yok: uygulama hiçbir yere veri gönderemez. -->
+<!-- INTERNET izni bilerek yok: uygulama kendisi hiçbir yere veri gönderemez.
+     Google yedeğini Android alır: yalnız veri.json, yalnız uçtan uca şifreleme varsa. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <application
         android:label="Param Nerede"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/yedek_kurallari"
+        android:fullBackupContent="@xml/yedek_kurallari_eski"
         android:theme="@style/Tema">
         <activity
             android:name=".MainActivity"

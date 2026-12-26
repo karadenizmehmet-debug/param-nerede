@@ -9,7 +9,7 @@ export const sadele = s => Array.from(s, c => {
 
 const DESENLER = [
   /TR\s?[\d*]{2}(?:\s?[\d*]{4}){5}\s?[\d*]{2}/gi,                       // IBAN
-  /(?<![\d*])(?=[*xX• -]*\d)(?:[\d*xX•]{4}[ -]?){3}[\d*xX•]{4}(?![\d*])/g, // kart no (yıldızlı dahil)
+  /(?<![\d*/])(?=[*xX• -]*\d)(?:[\d*xX•]{4}[ -]?){3}[\d*xX•]{4}(?![\d*])/g, // kart no (yıldızlı dahil)
   /(?<!\d)(?:\+?90[ -]?)?\(?0?[2-5]\d{2}\)?[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}(?![\d.,])/g, // telefon
   /[^\s@|:;]+@[^\s@|:;]+\.[a-z]{2,}/gi,                                  // e-posta
   /(?<![\d.,])\d{8,}(?![\d]|[.,]\d)/g                                    // TC no, müşteri no vb.

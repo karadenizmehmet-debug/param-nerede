@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.util.AtomicFile;
 import android.util.Base64;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -32,6 +33,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Map;
 
 /** Web arayüzünü APK içinden gösterir; paylaşma, dosya seçme ve kaydetmeyi Android'e bağlar. */
@@ -159,8 +162,10 @@ public class MainActivity extends Activity {
         public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> geri, FileChooserParams p) {
             if (secim != null) secim.onReceiveValue(null);
             secim = geri;
-            Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "image/*"});
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+            // Yedek dosyasının (.pnyedek) MIME türü belirsizdir; orada süzme yapılmaz.
+            if (Arrays.asList(p.getAcceptTypes()).contains("application/pdf"))
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/pdf", "image/*"});
             try {
                 startActivityForResult(i, DOSYA_SEC);
             } catch (ActivityNotFoundException h) {
@@ -181,6 +186,34 @@ public class MainActivity extends Activity {
 
     /** JavaScript tarafından çağrılır; true = başarılı. */
     private class Kopru {
+        private final AtomicFile veri = new AtomicFile(new File(getFilesDir(), "veri.json"));
+
+        /** Kayıt yoksa "", okunamazsa JSON olmayan "!" döner. */
+        @JavascriptInterface
+        public synchronized String veriOku() {
+            try {
+                return new String(veri.readFully(), StandardCharsets.UTF_8);
+            } catch (java.io.FileNotFoundException h) {
+                return "";
+            } catch (IOException h) {
+                return "!";
+            }
+        }
+
+        @JavascriptInterface
+        public synchronized boolean veriYaz(String json) {
+            FileOutputStream o = null;
+            try {
+                o = veri.startWrite();
+                o.write(json.getBytes(StandardCharsets.UTF_8));
+                veri.finishWrite(o);
+                return true;
+            } catch (IOException h) {
+                if (o != null) veri.failWrite(o);
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public boolean dosyaPaylas(String ad, String tip, String b64) {
             try {

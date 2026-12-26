@@ -18,10 +18,51 @@
   <button id="uygPaylas" aria-label="Uygulamayı paylaş">🔗</button>
 </header>
 <div id="yenile" hidden>Yeni sürüm hazır <button id="yenileDugme">Yenile</button></div>
+<nav><button id="sekmeHarcama">💳 Harcamalar</button><button id="sekmeMaske">🕶️ Maskele</button></nav>
 <main>
+  <label class="dugme">📄 Dosya seç (ekstre, PDF, fotoğraf)<input id="dosya" type="file" accept="application/pdf,image/*" hidden></label>
+
+  <section id="secim" hidden>
+    <h2 id="secimBaslik"></h2>
+    <button id="secHarcama">💳 Harcamalara ekle</button>
+    <button id="secMaske">🕶️ Maskele ve paylaş</button>
+  </section>
+
+  <section id="onizleme" hidden>
+    <h2 id="onBaslik"></h2>
+    <p id="onDenetim"></p>
+    <p id="onVar" class="uyari">Bu ekstre zaten kayıtlı. Kaydedersen eskisinin yerine geçer, çiftlenmez.</p>
+    <p class="ipucu">İşaretli satırlar harcama sayılır. Kart borcu ödemesi sayılmaz, iade düşülür. Taksitli alışverişin yalnız bu ayki taksiti sayılır.</p>
+    <div id="onListe"></div>
+    <div class="alt"><b id="onToplam"></b><button id="onKaydet">Kaydet</button><button id="onVazgec" class="ikinci">Vazgeç</button></div>
+  </section>
+
+  <section id="harcama" hidden>
+    <p id="bozuk" class="uyari" hidden>Kayıt dosyası okunamadı. Üstüne yazılmadı; yedekten geri yükleyebilirsin.</p>
+    <p id="yalnizApk" hidden>Harcama kaydı yalnız Android uygulamasında çalışır. APK bağlantısı en altta.</p>
+    <p id="bosKayit" hidden>Henüz harcama yok. Banka uygulamasında ekstreyi <b>Paylaş → Param Nerede</b> ile gönder veya yukarıdan dosya seç.</p>
+    <p id="yedekHatirlat" class="uyari" hidden>Son 30 günde yedek dosyası alınmadı. En alttan alabilirsin.</p>
+    <div id="aylik" hidden>
+      <div class="ay"><button id="ayGeri" aria-label="Önceki ay">◀</button><h2 id="ayAd"></h2><button id="ayIleri" aria-label="Sonraki ay">▶</button></div>
+      <p id="ayToplam" class="buyuk"></p>
+      <div id="ayListe"></div>
+    </div>
+    <details id="yedekKutu">
+      <summary>Yedek</summary>
+      <p id="yedekDurum"></p>
+      <p class="ipucu">Dosya bu şifreyle kilitlenir. Şifreyi unutursan yedek açılamaz.</p>
+      <input id="yedekSifre" type="password" placeholder="Yedek şifresi (en az 8 karakter)" autocomplete="off">
+      <input id="yedekSifre2" type="password" placeholder="Şifre tekrar (yedek alırken)" autocomplete="off">
+      <button id="yedekPaylas">📤 Yedek al ve paylaş</button>
+      <button id="yedekIndir">⬇️ Yedeği telefona kaydet</button>
+      <button id="yedekSec" class="ikinci">Yedekten geri yükle</button>
+      <input id="yedekDosya" type="file" accept=".pnyedek,application/json" hidden>
+    </details>
+  </section>
+
+  <section id="maske" hidden>
   <h2>Maskele ve paylaş</h2>
   <p>PDF veya fotoğraf telefonunda işlenir, hiçbir sunucuya gönderilmez.</p>
-  <label class="dugme">📄 Dosya seç<input id="dosya" type="file" accept="application/pdf,image/*" hidden></label>
   <details>
     <summary>Her zaman gizlenecekler (ad, soyad, adres…)</summary>
     <textarea id="kelimeler" rows="4" placeholder="Her satıra bir tane yaz:&#10;Adın&#10;Soyadın&#10;Sokak adın"></textarea>
@@ -39,6 +80,7 @@
       <details id="metinKutu"><summary>Paylaşmadan önce metni kontrol et</summary><pre id="metin"></pre></details>
       <div id="dugmeler"></div>
     </div>
+  </section>
   </section>
 </main>
 <footer><a id="guncelle">Son APK sürümünü indir</a><br>© Mehmet Karadeniz, 2026-2027</footer>
