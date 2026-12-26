@@ -36,7 +36,7 @@ function satir(i, kutu) {
   if (kutu) s.append(kutu);
   const orta = el('span', 'orta');
   orta.append(el('b', '', i.isyeri));
-  const ek = [gun(i.tarih), i.yer, i.taksit && `taksit ${i.taksit[0]}/${i.taksit[1]}`,
+  const ek = [gun(i.tarih), i.banka, i.yer, i.taksit && `taksit ${i.taksit[0]}/${i.taksit[1]}`,
     i.tur === 'iade' && 'iade', i.tur === 'odeme' && 'kart ödemesi'].filter(Boolean);
   orta.append(el('small', '', ek.join(' · ')));
   if (i.tur !== 'odeme') orta.append(kutu ? el('small', 'katAd', KATEGORILER[katBul(i)]) : katSecici(i));
@@ -129,7 +129,9 @@ export function ciz() {
   $('ayAd').textContent = donem === 'yil' ? `${ay.slice(0, 4)} yılı` : bas === son ? ayAdi(ay) : `${ayAdi(bas)} – ${ayAdi(son)}`;
 
   const ekstreler = v.veri.ekstreler.filter(e => e.tarih.slice(0, 7) >= bas && e.tarih.slice(0, 7) <= son);
-  const islemler = ekstreler.flatMap(e => e.islemler);
+  // Birden çok banka varsa satırda banka adı görünür.
+  const cokBanka = new Set(v.veri.ekstreler.map(e => e.banka)).size > 1;
+  const islemler = ekstreler.flatMap(e => cokBanka ? e.islemler.map(i => ({ ...i, banka: e.banka })) : e.islemler);
   const toplam = topla(islemler);
   $('ayToplam').textContent = para(toplam);
   const dolu = a.filter(x => x >= bas && x <= son).length;

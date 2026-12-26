@@ -7,7 +7,8 @@ APK kendi deposunu kullandığı için github.io ortak depolama sorunu APK'da yo
 - v0.1: PDF/fotoğraf al (Paylaş veya Dosya seç), maskele, geri paylaş.
 - v0.2: APK.
 - v0.3: Enpara kredi kartı okuyucusu, önizleme ve onay, aylık liste, çift yükleme engeli, Google yedeği + şifreli yedek dosyası.
-- Sonra: diğer iki banka; kategori (düzeltmeyi hatırlar), nakit ekleme, bütçe, taksit, abonelik/fatura,
+- v0.6: VakıfBank kredi kartı okuyucusu.
+- Sonra: üçüncü banka; kategori (düzeltmeyi hatırlar), nakit ekleme, bütçe, taksit, abonelik/fatura,
   çift yükleme engeli, kart borcu ve transferleri harcamadan ayırma, yedek/geri yükleme.
 
 ## Maskeleme (v0.1)

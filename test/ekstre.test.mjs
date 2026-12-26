@@ -41,3 +41,30 @@ test('okunamayan tarihli satır bildirilir', () => {
   assert.equal(ekstreOku([...bas, s('09/03/2030', 'BOZUK SATIR'), ...son]).okunamayan.length, 1);
 });
 test('tanınmayan belge null döner', () => assert.equal(ekstreOku([s('Başka banka')]), null));
+
+// ---- VakıfBank (uydurma) ----
+const vbas = [
+  s('Kredi Kartı Hesap Özeti (TL)'),
+  s('Dönem Borcunuz', ':', '2.901,00 TL'),
+  s('Son Ödeme Tarihi', ':', '25.03.2030', 'Son Ödeme Tarihi: 25.03.2030'),
+  s('Kart No', ':', '4111 11** **** 1234', 'DENEME MAH.'),
+  s('Hesap Kesim Tarihi', ':', '15.03.2030'),
+  s('Bir Sonraki Hesap Kesim Tarihi', ':', '15.04.2030'),
+  s('Kartınla Kazan\'a VakıfBank Mobil'),
+  s('15.02.2030', 'ÖNCEKİ DÖNEM HESAP ÖZETİ BAKİYENİZ', '1.000,00')
+];
+test('VakıfBank: satır biçimleri ve toplam', () => {
+  const e = ekstreOku([...vbas,
+    s('16.02.2030', 'ORNEK MARKET 10008', '500,50', '0,01'),
+    s('17.02.2030', 'ORNEK GIYIM', '1. Taksit', '274,00', '5x272,00'),
+    s('18.02.2030', 'ORNEK HASTANESI 2.Taksit', '425,00', '3x425,00', '13,25'),
+    s('19.02.2030', 'ORNEK YAKIT/AFYONKARAHİSA', '1.750,50'),
+    s('20.02.2030', 'ODEME A/ORNEKSITE.C', '1,00'),
+    s('21.02.2030', 'ÖDEMENİZ İÇİN TEŞEKKÜRLER', '+1.000,00'),
+    s('22.02.2030', 'ORNEK GIYIM', '+50,00'),
+    s('23.02.2030', 'ornek sofrası', '0,00', '0,15 *')]);
+  assert.deepEqual([e.banka, e.tarih, e.sonOdeme, e.borc, e.fark, e.kart, e.okunamayan.length], ['VakıfBank', '2030-03-15', '2030-03-25', 290100, 0, '1234', 0]);
+  assert.deepEqual(e.islemler.map(i => i.tur), ['harcama', 'harcama', 'harcama', 'harcama', 'harcama', 'odeme', 'iade', 'harcama']);
+  assert.deepEqual([e.islemler[1].taksit, e.islemler[2].taksit, e.islemler[2].isyeri], [[1, 6], [2, 5], 'ORNEK HASTANESI']);
+  assert.deepEqual([e.islemler[3].isyeri, e.islemler[3].yer, e.islemler[4].isyeri], ['ORNEK YAKIT', 'AFYONKARAHİSA', 'ODEME A/ORNEKSITE.C']);
+});
