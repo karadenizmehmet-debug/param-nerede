@@ -3,10 +3,10 @@ import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
 import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
-import { onizle } from './harcama.js';
+import { kayitliMi, onizle } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.10.0';
+const APP_VERSION = '0.11.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -297,8 +297,18 @@ async function ac(dosya) {
   ekstre = APK && metinVar
     ? ekstreOku(sayfalar.flatMap(s => s.satirlar.map(r => ({ metin: r.metin, parcalar: parcala(r) }))))
     : null;
-  if (ekstre && !(ekstre.tarih && ekstre.islemler.length)) ekstre = null;
-  if (ekstre) $('secimBaslik').textContent = `${ekstre.banka} kredi kartı ekstresi`;
+  if (ekstre && !(ekstre.tarih && ekstre.islemler.length)) {
+    // Sessizce maskelemeye düşmesin: banka tanındı ama satırlar okunamadı.
+    $('uyari').textContent = `Bu bir ${ekstre.banka} ekstresi ama satırları okunamadı, harcamalara eklenemedi. Biçimi değişmiş olabilir: maskeli metnini Claude’a gönder. ` + $('uyari').textContent;
+    ekstre = null;
+  }
+  if (ekstre) {
+    const ekli = kayitliMi(ekstre), tarih = ekstre.tarih.split('-').reverse().join('.');
+    $('secimBaslik').textContent = `${ekstre.banka} ekstresi, ${tarih}`;
+    $('zatenVar').hidden = !ekli;
+    $('zatenVar').querySelector('span').textContent = 'Bu ekstre zaten ekli, ikinci kez eklenmez. Yeniden eklemek istersen önce “Ekstreler ve tüm satırlar”dan sil.';
+    $('secHarcama').disabled = ekli;
+  }
   goster(ekstre ? 'secim' : 'maske');
 }
 goster(APK ? 'harcama' : 'maske');

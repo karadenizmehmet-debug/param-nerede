@@ -34,9 +34,10 @@ function kaydet(yeni) {
 }
 
 export const ekstreId = e => [e.banka, e.kart, e.tarih].join('|');
-export const kayitliMi = id => veri.ekstreler.some(e => e.id === id);
-// Aynı ekstre yeniden gelirse eskisinin yerine geçer; çiftlenmez.
-export const ekstreKaydet = e => kaydet({
+// Kart numarası okunamasa da aynı banka, tarih ve borç aynı ekstredir.
+export const kayitliMi = y => veri.ekstreler.some(e => e.banka === y.banka && e.tarih === y.tarih && (e.kart === y.kart || e.borc === y.borc));
+// Kayıtlı ekstre ikinci kez eklenmez.
+export const ekstreKaydet = e => !kayitliMi(e) && kaydet({
   ...veri, ekstreler: [...veri.ekstreler.filter(x => x.id !== e.id), e].sort((a, b) => a.tarih < b.tarih ? -1 : 1)
 });
 export const ekstreSil = id => kaydet({ ...veri, ekstreler: veri.ekstreler.filter(e => e.id !== id) });

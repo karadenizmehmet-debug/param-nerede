@@ -2,7 +2,9 @@
 // Girdi: [{metin, parcalar: [metin, ...]}] (sayfa sırasıyla satırlar; parça = sütun)
 import { sadele } from './maske.js';
 
-const TUTAR = '(-\\s*)?(\\d{1,3}(?:\\.\\d{3})*,\\d{2})\\s*TL';
+// Bankalar bazı aylar 1.234,56 bazı aylar 1,234.56 yazıyor; ikisi de okunur.
+const SAYI = '(\\d{1,3}(?:[.,]\\d{3})*[.,]\\d{2})(?!\\d)';
+const TUTAR = `(-\\s*)?${SAYI}\\s*TL`;
 export const kurus = (eksi, s) => (eksi ? -1 : 1) * Number(s.replace(/[.,]/g, ''));
 const iso = s => s.split(/[/.]/).reverse().join('-');
 
@@ -34,7 +36,7 @@ function enpara(satirlar, tum) {
     if (!m) { okunamayan.push(metin); continue; }
     const [, gun, aciklama, no, adet, eksi, sayi] = m;
     const miktar = kurus(eksi, sayi);
-    const tam = aciklama.match(/\((?:İşlem tutarı:\s*)?(\d[\d.]*,\d{2}) TL\)/);
+    const tam = aciklama.match(/\((?:İşlem tutarı:\s*)?(\d[\d.,]*[.,]\d{2}) TL\)/);
     const temiz = t => t.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     // İkinci sütun iş yeri, sonrakiler şehir/ülke.
     let isyeri = temiz(s.parcalar[1] || '');
@@ -79,10 +81,10 @@ samsun sanliurfa siirt sinop sirnak sivas tekirdag tokat trabzon tunceli usak va
 const ilMi = s => ILLER.some(il => il === s || (s.length >= 4 && il.startsWith(s))); // ad kesilmiş olabilir
 
 function vakif(satirlar, tum) {
-  const T = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2})';
+  const T = SAYI;
   const tarih = ad => { const m = tum.match(new RegExp(`^${ad}\\s*:?\\s*(\\d{2}\\.\\d{2}\\.\\d{4})`, 'm')); return m ? iso(m[1]) : null; };
-  // tarih, açıklama, [n. Taksit], tutar (+ = alacak), [kalan x tutar], [puan], [*]
-  const re = new RegExp(`^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(.+?)(?:\\s+(\\d{1,2})\\.\\s?Taksit)?\\s+([+-]\\s*)?${T}(?:\\s+(\\d{1,2})x${T})?(?:\\s+[+-]?${T})?(?:\\s*\\*)?$`);
+  // tarih, açıklama, [n. Taksit], tutar (+ = alacak), [kalan x tutar], [puan: 0,01 veya 20000], [*]
+  const re = new RegExp(`^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(.+?)(?:\\s+(\\d{1,2})\\.\\s?Taksit)?\\s+([+-]\\s*)?${T}(?:\\s+(\\d{1,2})x${T})?(?:\\s+[+-]?[\\d.,]+)?(?:\\s*\\*)?$`);
   const islemler = [], okunamayan = [];
   let onceki = null;
 
@@ -95,6 +97,7 @@ function vakif(satirlar, tum) {
     const miktar = kurus(isaret, sayi); // işaretli satır (+) borcu azaltır
     const sade = sadele(aciklama);
     if (sade.startsWith('onceki donem')) { onceki = miktar; continue; }
+    if (miktar === 0) continue; // puan kampanyası bilgisi, para hareketi değil
     let isyeri = aciklama.replace(/\s+/g, ' ').trim(), yer = '';
     const i = isyeri.lastIndexOf('/');
     if (i > 0 && ilMi(sadele(isyeri.slice(i + 1)).trim())) { yer = isyeri.slice(i + 1).trim(); isyeri = isyeri.slice(0, i).trim(); }

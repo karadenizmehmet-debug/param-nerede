@@ -64,7 +64,18 @@ test('VakıfBank: satır biçimleri ve toplam', () => {
     s('22.02.2030', 'ORNEK GIYIM', '+50,00'),
     s('23.02.2030', 'ornek sofrası', '0,00', '0,15 *')]);
   assert.deepEqual([e.banka, e.tarih, e.sonOdeme, e.borc, e.fark, e.kart, e.okunamayan.length], ['VakıfBank', '2030-03-15', '2030-03-25', 290100, 0, '1234', 0]);
-  assert.deepEqual(e.islemler.map(i => i.tur), ['harcama', 'harcama', 'harcama', 'harcama', 'harcama', 'odeme', 'iade', 'harcama']);
+  assert.deepEqual(e.islemler.map(i => i.tur), ['harcama', 'harcama', 'harcama', 'harcama', 'harcama', 'odeme', 'iade']);
   assert.deepEqual([e.islemler[1].taksit, e.islemler[2].taksit, e.islemler[2].isyeri], [[1, 6], [2, 5], 'ORNEK HASTANESI']);
   assert.deepEqual([e.islemler[3].isyeri, e.islemler[3].yer, e.islemler[4].isyeri], ['ORNEK YAKIT', 'AFYONKARAHİSA', 'ODEME A/ORNEKSITE.C']);
+});
+test('VakıfBank: 1,234.56 biçimi ve tam sayı puan', () => {
+  const e = ekstreOku([
+    s('Kredi Kartı Hesap Özeti (TL)'), s('Dönem Borcunuz', ':', '1,729.25 TL'), s('Son Ödeme Tarihi', ':', '25.10.2030'), s('Kart No', ':', '4111 11** **** 1234'),
+    s('Hesap Kesim Tarihi', ':', '15.10.2030'), s('VakıfBank Mobil'),
+    s('15.09.2030', 'ÖNCEKİ DÖNEM HESAP ÖZETİ BAKİYENİZ', '48,240.77'),
+    s('16.09.2030', 'ornek kirtasiye', '1,200.00', '2 *'), s('19.09.2030', '9912 K646 ORNEK', '329.25', '8'),
+    s('25.09.2030', 'ÖDEMENİZ İÇİN TEŞEKKÜRLER', '+48,240.77'), s('26.09.2030', 'ORNEK GIYIM', '1. Taksit', '200.00', '2x200.00', '13'),
+    s('05.10.2030', '2030 Eylül Gıda Kampanyası', '0.00', '20000'), s('09.10.2030', 'Puan Gerial', '+0.00', '40000')]);
+  assert.deepEqual([e.borc, e.fark, e.okunamayan.length, e.tarih], [172925, 0, 0, '2030-10-15']);
+  assert.deepEqual(e.islemler.map(i => i.tutar), [120000, 32925, -4824077, 20000]);
 });

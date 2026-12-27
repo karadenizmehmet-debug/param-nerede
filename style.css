@@ -100,6 +100,18 @@ button:disabled { opacity:.35; }
 .kat option { background:var(--yuzey); color:var(--yazi); }
 .ekstreBas { display:flex; align-items:center; padding:10px 4px 10px 14px; background:var(--basili); }
 
+/* yüklü ekstreler */
+.kaydirmali { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.92rem; }
+th, td { padding:10px 8px; text-align:left; font-weight:500; white-space:nowrap; }
+th:first-child { padding-left:14px; }
+tr + tr { border-top:1px solid var(--cizgi); }
+tr:first-child th { color:var(--soluk); font-size:.82rem; }
+td .ikon { width:17px; height:17px; margin-right:4px; vertical-align:-3px; }
+td.var { color:var(--iyi); } td.yok { color:var(--uyari); }
+summary small { margin-left:auto; font-weight:400; }
+summary small + .ikon:last-child { margin-left:0; }
+
 /* açılır bölümler */
 summary { display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; font-weight:600; cursor:pointer; list-style:none; }
 summary::-webkit-details-marker { display:none; }

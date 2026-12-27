@@ -17,7 +17,7 @@ const KURALLAR = [
   ['saglik', /eczane|hastane|\btip\b|medikal|medical|dis klinik|\bdis\b|optik|klinik|saglik|laborat/],
   ['ulasim', /petrol|\bopet\b|shell|\bbp\b|aytemiz|lukoil|akarya?kt|akaryakit|\btotal\b|\bpo\b|otopark|\bhgs\b|\bogs\b|taksi|\buber\b|bitaksi|martı|marti|tcdd|otobus|turizm|pegasus|thy|turk hava|ajet|oto yikama|lastik|servis|muayene|tuvturk/],
   ['market', /\bgida\b/],
-  ['egitim', /kitap|kirtasiye|\bd ?& ?r\b|idefix|okul|kurs|udemy|egitim|yayin/],
+  ['egitim', /kitap|kitabe|kirtasiye|krtasiye|\bd ?& ?r\b|idefix|okul|kurs|udemy|egitim|yayin/],
   ['cocuk', /toys|toyz|oyuncak|\bbebe|bebek|ebebek|joker|cocuk/],
   ['giyim', /mango|\blcw|lc waikiki|waikiki|defacto|koton|zara|\bh ?& ?m\b|mavi\b|\bflo\b|deichmann|ayakkabi|giyim|boyner|colins|penti|adidas|nike|decathlon|tekstil|konfeksiyon|fenerium|kartal yuvasi|terzi|kuru temizleme/],
   ['ev', /ikea|koctas|bauhaus|mobilya|teknosa|media ?markt|bilgisayar|elektronik|arcelik|beko|vestel|karaca|english home|madame coco|nalbur|hirdavat|zuccaciye|tekzen/],

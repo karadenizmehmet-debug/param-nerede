@@ -2,7 +2,7 @@
 import { $, APK, base64, bildir } from './ortak.js';
 import * as v from './veri.js';
 import { KATEGORILER, anahtar, kategori } from './kategori.js';
-import { DONEMLER, aralik, komsu } from './donem.js';
+import { DONEMLER, aralik, kaydir, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
 import { esle } from './iade.js';
@@ -95,6 +95,8 @@ function satir(i, yil, kutu) {
 // ---- önizleme ----
 let taslak = null, bitti = null;
 
+export const kayitliMi = e => v.kayitliMi(e);
+
 export function onizle(ekstre, kapaninca) {
   bitti = kapaninca;
   taslak = { ...ekstre, id: v.ekstreId(ekstre), islemler: ekstre.islemler.map(i => ({ ...i, say: i.tur !== 'odeme' })) };
@@ -105,7 +107,6 @@ export function onizle(ekstre, kapaninca) {
     ? `${taslak.islemler.length} satır okundu, toplam ekstre borcuyla (${para(taslak.borc)}) aynı.`
     : taslak.fark === null ? 'Ekstre toplamı bulunamadı, satırları ekstreyle karşılaştır.'
       : `Eksik veya yanlış satır olabilir. Fark: ${para(taslak.fark)}.` + (taslak.okunamayan.length ? ` Okunamayan: ${taslak.okunamayan.join(' | ')}` : '')));
-  $('onVar').hidden = !v.kayitliMi(taslak.id);
   const toplam = () => { $('onToplam').textContent = para(topla(taslak.islemler)); };
   $('onListe').replaceChildren(...taslak.islemler.map(i => {
     const k = Object.assign(el('input'), { type: 'checkbox', checked: i.say });
@@ -118,6 +119,7 @@ export function onizle(ekstre, kapaninca) {
 
 $('onKaydet').onclick = () => {
   const { fark, okunamayan, ...kayit } = taslak;
+  if (v.kayitliMi(kayit)) return bildir('Bu ekstre zaten ekli');
   if (!v.ekstreKaydet(kayit)) return bildir('Kaydedilemedi');
   ay = kayit.tarih.slice(0, 7);
   acik = null;
@@ -212,7 +214,9 @@ export function ciz() {
   }
   $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / (ort ? dolu : 1))));
   $('ortalama').textContent = ort ? `Toplam ${para(toplam)}, ${dolu} aya bölündü`
-    : (donem === '1' ? '' : `${dolu} ayın toplamı, `) + `${harcamalar.length} harcama`;
+    : (donem === '1' ? '' : `${dolu} ayın toplamı, `) + `${harcamalar.length} harcama`
+      + (donem === '1' ? ` (${[...new Set(ekstreler.map(e => e.banka))].join(', ')})` : '');
+  yukluCiz(a);
   ozetCiz(hepsi, islemler, dolu, ort);
   $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
@@ -270,6 +274,31 @@ function simgeYap(k) {
   const s = el('span', 'simge ' + katSinif(k));
   s.append(ozelKat(k) ? katAd(k).slice(0, 1).toLocaleUpperCase('tr-TR') : ikon(k));
   return s;
+}
+
+// Ay x banka çizelgesi: hangi ayın hangi ekstresi yüklü, hangisi eksik.
+function yukluCiz(a) {
+  const bankalar = [...new Set(v.veri.ekstreler.map(e => e.banka))].sort();
+  const liste = [];
+  for (let m = a.at(-1); m >= a[0]; m = kaydir(m, -1)) liste.push(m);
+  let eksik = 0;
+  const govde = liste.map(m => {
+    const tr = el('tr');
+    const th = el('th', '', ayAdi(m));
+    th.scope = 'row';
+    tr.append(th, ...bankalar.map(b => {
+      const l = v.veri.ekstreler.filter(e => e.banka === b && e.tarih.startsWith(m));
+      const td = el('td', l.length ? 'var' : 'yok');
+      if (l.length) td.append(ikon('tamam'), l.length > 1 ? `${l.length} ekstre` : 'Yüklü');
+      else { eksik++; td.textContent = 'Eksik'; }
+      return td;
+    }));
+    return tr;
+  });
+  const bas = el('tr');
+  bas.append(...['Ay', ...bankalar].map(b => Object.assign(el('th', '', b), { scope: 'col' })));
+  $('yukluTablo').replaceChildren(bas, ...govde);
+  $('yukluOzet').textContent = eksik ? `${eksik} eksik` : 'Tamam';
 }
 
 const netTopla = l => l.reduce((t, i) => t + i.net, 0);

@@ -25,7 +25,6 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Ay = ekstre tarihinin ayı. Taksitte yalnız o ekstreye yansıyan taksit sayılır.
 - Kart borcu ödemesi sayılmaz, iade düşülür; kullanıcı önizlemede değiştirebilir.
 - Denetim: önceki bakiye + tüm satırlar = ekstre borcu. Tutmazsa önizleme uyarır.
-- Aynı banka + kart + ekstre tarihi yeniden gelirse eskisinin yerine geçer.
 - Google yedeği: yalnız `veri.json`, yalnız uçtan uca şifreleme varsa.
 - Kategori (v0.4): kayda yazılmaz, iş yeri adından hesaplanır (`kategori.js`); kullanıcı düzeltmesi `veri.kurallar` içinde, iş yeri bazında ve önceliklidir.
 - Dönem (v0.8): 1/3/6/12 ay seçili ayda biter, Tümü sınırsız (`donem.js`). Aylık ortalama görünümü yalnız ekstresi kayıtlı aylara bölünür.
@@ -35,3 +34,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - Yedek (v0.9): asıl yedek Google (otomatik); `YedekAjani` son alındığı anı not eder, ekranda gösterilir. Yedek dosyası şifre yerine 3x3 desenle kilitlenir (kullanıcı isteği). Desen şifreden zayıftır; dosya kişinin kendi Drive'ında durmalı.
 - İade (v0.10): `iade.js` iadeyi aynı banka + iş yerindeki önceki alışverişle eşleştirir (kısmi iade ve taksit dahil), alışverişin netinden düşer. Eşleşmeyen iade toplamı değiştirmez. Bu yüzden aylık toplam ekstre borcundan farklı olabilir.
 - Yerleşim (v0.10): kategori sırası bütün kayıtlara göre sabittir; boş kategori soluk kalır, satır kaymaz.
+- v0.11: Tutar biçimi 1.234,56 ve 1,234.56 okunur. Aynı ekstre ikinci kez eklenmez (yeniden eklemek için önce silinir). "Yüklü ekstreler" ay x banka çizelgesidir. Tanınan ama okunamayan ekstre kullanıcıya bildirilir.

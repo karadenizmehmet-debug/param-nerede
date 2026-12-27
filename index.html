@@ -23,6 +23,7 @@
   <section id="secim" hidden>
     <h2 id="secimBaslik"></h2>
     <p class="ipucu">Bu dosyayla ne yapmak istiyorsun?</p>
+    <p id="zatenVar" class="uyari" hidden><i data-ikon="uyari"></i><span></span></p>
     <button id="secHarcama" class="secenek"><i data-ikon="cuzdan"></i><span class="orta"><b>Harcamalara ekle</b><small>Önce satırları gösterir, sen onaylayınca kaydeder.</small></span></button>
     <button id="secMaske" class="secenek"><i data-ikon="gizle"></i><span class="orta"><b>Maskele ve paylaş</b><small>Kişisel bilgilerini kapatır, başkasına gönderebilirsin.</small></span></button>
   </section>
@@ -30,7 +31,6 @@
   <section id="onizleme" hidden>
     <h2 id="onBaslik"></h2>
     <p id="onDenetim"></p>
-    <p id="onVar" class="uyari"><i data-ikon="uyari"></i><span>Bu ekstre zaten kayıtlı. Kaydedersen eskisinin yerine geçer, çiftlenmez.</span></p>
     <p class="ipucu">İşaretli satırlar harcama sayılır. İadeler kaydedince alışverişleriyle eşleştirilir, taksitlerin yalnız bu ayki kısmı sayılır.</p>
     <div id="onListe" class="yuzey"></div>
     <div class="alt">
@@ -62,6 +62,10 @@
       <div id="iadeOzet" class="yuzey" hidden></div>
       <p class="ipucu">Kategori yanlışsa harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
       <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek alınmadı.</span><button id="yedekAc">Yedeklere bak</button></div>
+      <details id="yuklu" class="yuzey">
+        <summary><i data-ikon="tamam"></i>Yüklü ekstreler<small id="yukluOzet"></small><i data-ikon="asagi"></i></summary>
+        <div class="kaydirmali"><table id="yukluTablo"></table></div>
+      </details>
       <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
     </div>
     <details id="katKutu" class="yuzey">
