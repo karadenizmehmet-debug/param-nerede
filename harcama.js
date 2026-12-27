@@ -454,7 +454,8 @@ function yukluCiz(a) {
     tr.append(th, ...bankalar.map(b => {
       const l = v.veri.ekstreler.filter(e => e.banka === b && e.tarih.startsWith(m));
       const td = el('td', l.length ? 'var' : 'yok');
-      if (l.length) td.append(ikon('tamam'), l.length > 1 ? `${l.length} ekstre` : kisaGun(l[0].tarih, m.slice(0, 4)));
+      if (l.length) td.append(ikon('tamam'), l.length > 1 ? `${l.length} ekstre` : kisaGun(l[0].tarih, m.slice(0, 4)),
+        ...l.filter(e => e.borc !== null).map(e => el('small', '', para(e.borc))));
       else { eksik++; td.textContent = 'Eksik'; }
       return td;
     }));

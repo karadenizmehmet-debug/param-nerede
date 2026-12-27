@@ -6,7 +6,7 @@ import { ekstreOku } from './ekstre.js';
 import { ayrintiKapat, ekranBagla, eldenSor, kayitliMi, onizle } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.15.2';
+const APP_VERSION = '0.15.3';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';

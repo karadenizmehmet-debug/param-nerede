@@ -242,3 +242,4 @@ footer a { display:inline-block; padding:12px; color:var(--ana); }
 #eldenZamYazi { margin-top:6px; font-weight:500; }
 #eldenPencere { padding-bottom:0; }
 #eldenPencere .altDugme { position:sticky; bottom:0; margin:0 -20px; padding:10px 20px 16px; background:var(--yuzey); border-top:1px solid var(--cizgi); }
+#yukluTablo td small { display:block; white-space:nowrap; font-variant-numeric:tabular-nums; }

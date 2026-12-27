@@ -41,3 +41,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - v0.14: Kategoriye dokununca ayrıntı ekranı açılır (ay ay çubuk grafik, ortalama çizgisi, özet sayılar, en çok harcanan yerler, liste); grafik düğmesi aynısını bütün harcamalar için açar. Android geri tuşunu `window.geri` karşılar.
 - v0.15: Elden kayıtta fiyat değişikliği `zamlar: [{n, tutar}]` ile yalnız seçilen ödemeden sonrasını etkiler; süre "Son ödeme" seçilerek kısalır veya uzar.
 - v0.15.2: Bir iade birkaç alışverişi birden kapsayabilir (önce toplamı tam tutan 2-4 alışveriş, yoksa en yakınlardan başlayarak). İş yeri adı yalnız benziyorsa tutar birebir tutmalı. Eşleşmeyen iadelerin toplamı İadeler bölümünde yazar; ekstre borcu ile aradaki fark budur.
+- v0.15.3: "Yüklü ekstreler" çizelgesinde her ekstrenin borcu yazar (bankadaki tutarla karşılaştırmak için).
