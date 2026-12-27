@@ -83,8 +83,8 @@ const ilMi = s => ILLER.some(il => il === s || (s.length >= 4 && il.startsWith(s
 function vakif(satirlar, tum) {
   const T = SAYI;
   const tarih = ad => { const m = tum.match(new RegExp(`^${ad}\\s*:?\\s*(\\d{2}\\.\\d{2}\\.\\d{4})`, 'm')); return m ? iso(m[1]) : null; };
-  // tarih, açıklama, [n. Taksit], tutar (+ = alacak), [kalan x tutar], [puan: 0,01 veya 20000], [*]
-  const re = new RegExp(`^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(.+?)(?:\\s+(\\d{1,2})\\.\\s?Taksit)?\\s+([+-]\\s*)?${T}(?:\\s+(\\d{1,2})x${T})?(?:\\s+[+-]?[\\d.,]+)?(?:\\s*\\*)?$`);
+  // tarih, açıklama, [n. Taksit], tutar (+ = alacak), [kalan x tutar | Son Taksit ve gülen yüz], [puan: 0,01 veya 20000], [*]
+  const re = new RegExp(`^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(.+?)(?:\\s+(\\d{1,2})\\.\\s?Taksit)?\\s+([+-]\\s*)?${T}(?:\\s+(?:(\\d{1,2})x${T}|Son\\s?Taksit[^\\d*+-]*))?(?:\\s+[+-]?[\\d.,]+)?(?:\\s*\\*)?$`);
   const islemler = [], okunamayan = [];
   let onceki = null;
 

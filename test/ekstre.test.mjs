@@ -56,8 +56,8 @@ const vbas = [
 test('VakıfBank: satır biçimleri ve toplam', () => {
   const e = ekstreOku([...vbas,
     s('16.02.2030', 'ORNEK MARKET 10008', '500,50', '0,01'),
-    s('17.02.2030', 'ORNEK GIYIM', '1. Taksit', '274,00', '5x272,00'),
-    s('18.02.2030', 'ORNEK HASTANESI 2.Taksit', '425,00', '3x425,00', '13,25'),
+    s('17.02.2030', 'ORNEK GIYIM', '1. Taksit', '300,00', '5x298,00'),
+    s('18.02.2030', 'ORNEK HASTANESI 2.Taksit', '399,00', '3x399,00', '12,20'),
     s('19.02.2030', 'ORNEK YAKIT/AFYONKARAHİSA', '1.750,50'),
     s('20.02.2030', 'ODEME A/ORNEKSITE.C', '1,00'),
     s('21.02.2030', 'ÖDEMENİZ İÇİN TEŞEKKÜRLER', '+1.000,00'),
@@ -70,12 +70,24 @@ test('VakıfBank: satır biçimleri ve toplam', () => {
 });
 test('VakıfBank: 1,234.56 biçimi ve tam sayı puan', () => {
   const e = ekstreOku([
-    s('Kredi Kartı Hesap Özeti (TL)'), s('Dönem Borcunuz', ':', '1,729.25 TL'), s('Son Ödeme Tarihi', ':', '25.10.2030'), s('Kart No', ':', '4111 11** **** 1234'),
+    s('Kredi Kartı Hesap Özeti (TL)'), s('Dönem Borcunuz', ':', '1,710.20 TL'), s('Son Ödeme Tarihi', ':', '25.10.2030'), s('Kart No', ':', '4111 11** **** 1234'),
     s('Hesap Kesim Tarihi', ':', '15.10.2030'), s('VakıfBank Mobil'),
-    s('15.09.2030', 'ÖNCEKİ DÖNEM HESAP ÖZETİ BAKİYENİZ', '48,240.77'),
-    s('16.09.2030', 'ornek kirtasiye', '1,200.00', '2 *'), s('19.09.2030', '9912 K646 ORNEK', '329.25', '8'),
-    s('25.09.2030', 'ÖDEMENİZ İÇİN TEŞEKKÜRLER', '+48,240.77'), s('26.09.2030', 'ORNEK GIYIM', '1. Taksit', '200.00', '2x200.00', '13'),
+    s('15.09.2030', 'ÖNCEKİ DÖNEM HESAP ÖZETİ BAKİYENİZ', '50,000.50'),
+    s('16.09.2030', 'ornek kirtasiye', '1,200.00', '2 *'), s('19.09.2030', '9900 K100 ORNEK', '310.20', '8'),
+    s('25.09.2030', 'ÖDEMENİZ İÇİN TEŞEKKÜRLER', '+50,000.50'), s('26.09.2030', 'ORNEK GIYIM', '1. Taksit', '200.00', '2x200.00', '13'),
     s('05.10.2030', '2030 Eylül Gıda Kampanyası', '0.00', '20000'), s('09.10.2030', 'Puan Gerial', '+0.00', '40000')]);
-  assert.deepEqual([e.borc, e.fark, e.okunamayan.length, e.tarih], [172925, 0, 0, '2030-10-15']);
-  assert.deepEqual(e.islemler.map(i => i.tutar), [120000, 32925, -4824077, 20000]);
+  assert.deepEqual([e.borc, e.fark, e.okunamayan.length, e.tarih], [171020, 0, 0, '2030-10-15']);
+  assert.deepEqual(e.islemler.map(i => i.tutar), [120000, 31020, -5000050, 20000]);
+});
+test('VakıfBank: "Son Taksit" yazan satır okunur', () => {
+  const s = (...p) => ({ metin: p.join(' '), parcalar: p });
+  const e = ekstreOku([
+    s('VakıfBank'), s('Kredi Kartı Hesap Özeti (TL)'), s('Dönem Borcunuz', ':', '1,600.00 TL'), s('Hesap Kesim Tarihi', ':', '15.09.2030'),
+    s('15.08.2030', 'ÖNCEKİ DÖNEM HESAP ÖZETİ BAKİYENİZ', '100.00'),
+    s('25.05.2030', 'ORNEK GIYIM', '4. Taksit', '300.00', 'Son Taksit'),
+    s('04.07.2030', 'ORNEK MAGAZA 3. Taksit', '1,000.00', 'Son Taksit\uf04a'),
+    s('05.07.2030', 'ORNEK MARKET', '3. Taksit', '200.00', 'Son Taksit \u263a', '2', '*')
+  ]);
+  assert.deepEqual([e.okunamayan, e.fark], [[], 0]);
+  assert.deepEqual(e.islemler.map(i => [i.isyeri, i.tutar, i.taksit]), [['ORNEK GIYIM', 30000, [4, 4]], ['ORNEK MAGAZA', 100000, [3, 3]], ['ORNEK MARKET', 20000, [3, 3]]]);
 });

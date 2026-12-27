@@ -8,7 +8,7 @@ const netler = (...e) => esle(e.map(islemler => ({ banka: 'X', islemler }))).map
 test('tam iade alışverişi sıfırlar, aylar arasında da', () =>
   assert.deepEqual(netler([i('2030-01-05', 'A SHOP', 1000), i('2030-01-06', 'B', 500)], [i('2030-02-01', 'A SHOP', -1000)]), [[0, 500], [0]]));
 test('iki parça iade', () =>
-  assert.deepEqual(netler([i('2030-01-05', 'A', 71060, [2, 3]), i('2030-01-01', 'A', 155935, [2, 3]), i('2030-01-08', 'A', -14694, [2, 3]), i('2030-01-09', 'A', -63301, [2, 3]), i('2030-01-10', 'A', -92634, [2, 3])]), [[56366, 0, 0, 0, 0]]));
+  assert.deepEqual(netler([i('2030-01-05', 'A', 70000, [2, 3]), i('2030-01-01', 'A', 150000, [2, 3]), i('2030-01-08', 'A', -15000, [2, 3]), i('2030-01-09', 'A', -60000, [2, 3]), i('2030-01-10', 'A', -90000, [2, 3])]), [[55000, 0, 0, 0, 0]]));
 test('karşılığı olmayan iade düşülmez', () => {
   const [e] = esle([{ banka: 'X', islemler: [i('2030-01-05', 'A', 1000), i('2030-01-06', 'B', -400), i('2030-01-04', 'A', -1000)] }]);
   assert.deepEqual(e.islemler.map(s => s.net), [1000, 0, 0]);

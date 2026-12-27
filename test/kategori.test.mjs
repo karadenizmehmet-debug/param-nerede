@@ -19,7 +19,7 @@ test('düzeltme öncelikli ve numaradan bağımsız', () => {
 test('zincir şubeleri birleşir, benzer adlar birleşmez', () => {
   const g = s => isyeriGrubu(s).anahtar;
   assert.equal(g('BIM U135 MERKEZ'), g('BİM L9 SANAYI'));
-  assert.equal(g('9912-5134-A101-ORNEK'), g('9912 K646 A101 X'));
-  assert.notEqual(g('SOKAK LEZZETI'), g('SOK 12417'));
+  assert.equal(g('9900-1000-A101-ORNEK'), g('9900 K100 A101 X'));
+  assert.notEqual(g('SOKAK LEZZETI'), g('SOK 10001'));
   assert.notEqual(g('TRENDYOL YEMEK'), g('TRENDYOL.COM'));
 });
