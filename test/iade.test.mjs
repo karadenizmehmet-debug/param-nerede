@@ -22,3 +22,13 @@ test('başka banka eşleşmez', () => {
   const r = esle([{ banka: 'X', islemler: [i('2030-01-05', 'A', 1000)] }, { banka: 'Y', islemler: [i('2030-01-06', 'A', -1000)] }]);
   assert.deepEqual([r[0].islemler[0].net, r[1].islemler[0].es], [1000, null]);
 });
+test('tek iade birkaç alışverişi kapsar', () => {
+  assert.deepEqual(netler([i('2030-01-01', 'ORNEK HAVA TAS.', 50000), i('2030-01-01', 'ORNEK HAVA TAS.', 50000), i('2030-01-02', 'ORNEK HAVA TAS.', 70000), i('2030-01-05', 'ORNEK HAVA TAS.', -100000)]), [[0, 0, 70000, 0]]);
+  assert.deepEqual(netler([i('2030-01-01', 'A', 300), i('2030-01-02', 'A', 300), i('2030-01-05', 'A', -500)]), [[100, 0, 0]]);
+  assert.deepEqual(netler([i('2030-01-01', 'A', 300), i('2030-01-05', 'A', -500)]), [[300, 0]]);
+});
+test('iade biraz farklı adla yazılmışsa', () => {
+  assert.deepEqual(netler([i('2030-01-01', 'ORNEKTUR SEYAHAT', 1000), i('2030-01-05', 'ORNEKTUR.COM', -1000)]), [[0, 0]]);
+  assert.deepEqual(netler([i('2030-01-01', 'ORNEKTUR SEYAHAT', 1000), i('2030-01-05', 'ORNEKTUR.COM', -900)]), [[1000, 0]]);
+  assert.deepEqual(netler([i('2030-01-01', 'HEPSIPAY /HEPSIBU', 30000, [1, 3]), i('2030-01-05', 'Hepsiburada', -30000, [1, 3])]), [[0, 0]]);
+});

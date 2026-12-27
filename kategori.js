@@ -47,7 +47,8 @@ export function kategori(isyeri, duzeltmeler = {}, ozel = []) {
 // Listelerde birleştirme anahtarı: zincirlerin şubeleri tek iş yeri sayılır. ad: gösterilecek kısa ad (zincir değilse null).
 const ZINCIRLER = [
   ['BİM', /^bim\b/], ['A101', /\ba ?101\b/], ['ŞOK', /^sok\b/], ['Migros', /migros|\bmjet\b|\b5m\b/], ['CarrefourSA', /carrefour/],
-  ['Trendyol Yemek', /trendyol.*yemek/], ['Trendyol Plus', /trendyol plus/], ['Trendyol', /trendyol/], ['Hepsiburada', /hepsibu|hepsipay/], ['Getir', /^getir\b/]
+  ['Trendyol Yemek', /trendyol.*yemek/], ['Trendyol Plus', /trendyol plus/], ['Trendyol', /trendyol/], ['Hepsiburada', /hepsibu|hepsipay/], ['Getir', /^getir\b/],
+  ['Pegasus', /pegasus|flypgs/], ['Türk Hava Yolları', /turk hava yol|\bthy\b/], ['AJet', /\bajet\b/]
 ];
 export function isyeriGrubu(isyeri) {
   const s = sadele(isyeri).trim(), z = ZINCIRLER.find(([, re]) => re.test(s));

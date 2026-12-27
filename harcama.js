@@ -536,9 +536,10 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
   const bulunamayan = iadeler.filter(i => !i.es).length;
   $('iadeOzet').replaceChildren(yap('iade', simge, 'İadeler', `${iadeler.length} iade`,
     -iadeler.reduce((t, i) => t + i.tutar, 0), bulunamayan ? `${bulunamayan} eşleşmedi` : 'toplam', () => iadeler.length
-      ? [el('p', 'hesap', 'Eşleşen iade, alışverişinden düşülür. Eşleşmeyen iade harcama toplamını değiştirmez.'),
+      ? [el('p', 'hesap', 'Eşleşen iade, alışverişinden düşülür.' + (bulunamayan
+        ? ` Eşleşmeyen ${para(-iadeler.filter(i => !i.es).reduce((t, i) => t + i.tutar, 0))} düşülmedi; ekstre borcun bu kadar daha düşük.` : '')),
         ...[...iadeler].sort(yeniden).map(i => satir({ ...i, tur: 'iadeListe', not: i.es
-          ? `${kisaGun(i.es.tarih, yil)} alışverişiyle eşleşti (${para(i.es.tutar)})` : 'Alışverişi bulunamadı, düşülmedi' }, yil))]
+          ? (i.es.adet > 1 ? `${i.es.adet} alışverişle` : `${kisaGun(i.es.tarih, yil)} alışverişiyle`) + ` eşleşti (${para(i.es.tutar)})` : 'Alışverişi bulunamadı, düşülmedi' }, yil))]
       : [el('p', 'hesap', 'Bu dönemde iade yok.')]));
 }
 
