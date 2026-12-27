@@ -49,28 +49,34 @@
     </div>
     <div id="aylik" hidden>
       <div id="donemler" class="bolmeli" role="group" aria-label="Dönem"></div>
-      <div class="ay">
-        <h2 id="ayAd"></h2>
-        <button id="ayGeri" class="simgeli" aria-label="Önceki dönem"><i data-ikon="sol"></i></button>
-        <button id="ayIleri" class="simgeli" aria-label="Sonraki dönem"><i data-ikon="sag"></i></button>
+      <div class="yuzey ozetKart">
+        <div class="ay">
+          <h2 id="ayAd"></h2>
+          <button id="ayGeri" class="simgeli" aria-label="Önceki dönem"><i data-ikon="sol"></i></button>
+          <button id="ayIleri" class="simgeli" aria-label="Sonraki dönem"><i data-ikon="sag"></i></button>
+        </div>
+        <p id="ayToplam"></p>
+        <p id="kiyas"></p>
+        <p id="ortalama" class="ipucu"></p>
+        <div id="serit" aria-hidden="true"></div>
+        <button id="ayAy"><i data-ikon="grafik"></i>Bütün harcamaları ay ay gör<i data-ikon="sag"></i></button>
       </div>
-      <div class="toplamSatir"><p id="ayToplam"></p><button id="ayAy" class="simgeli" aria-label="Bütün harcamaları ay ay gör"><i data-ikon="grafik"></i></button></div>
-      <p id="kiyas"></p>
-      <p id="ortalama" class="ipucu"></p>
       <div id="gorunum" class="bolmeli" role="group" aria-label="Tutarlar"><button id="gorToplam">Toplam</button><button id="gorOrtalama">Aylık ortalama</button></div>
-      <div id="serit" aria-hidden="true"></div>
+      <div class="listeBas"><h3>Kategoriler</h3><label class="sirala"><i data-ikon="sirala"></i><select aria-label="Sıralama"></select></label></div>
       <div id="ayOzet" class="yuzey"></div>
       <div id="iadeOzet" class="yuzey" hidden></div>
-      <p class="ipucu">Ayrıntı için kategoriye dokun. Kategori yanlışsa orada harcamanın altından değiştir. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
+      <p class="ipucu">Kategorisi yanlış olan harcamayı düzeltmek için kategoriye, sonra iş yerine dokun. Aynı iş yeri sonraki ekstrelerde de oraya gider.</p>
       <div id="yedekHatirlat" class="uyari" hidden><i data-ikon="kalkan"></i><span>Son 30 günde yedek alınmadı.</span><button id="yedekAc">Yedeklere bak</button></div>
-      <details id="yuklu" class="yuzey">
+    </div>
+    <h3 id="kutularAd">Kayıtlar ve ayarlar</h3>
+    <div id="kutular" class="yuzey">
+      <details id="yuklu">
         <summary><i data-ikon="tamam"></i>Yüklü ekstreler<small id="yukluOzet"></small><i data-ikon="asagi"></i></summary>
         <p class="hesap">Tutarlar, ekstrede yazan dönem borcudur.</p>
         <div class="kaydirmali"><table id="yukluTablo"></table></div>
       </details>
-      <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
-    </div>
-    <details id="eldenKutu" class="yuzey">
+      <details id="satirKutu"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
+    <details id="eldenKutu">
       <summary><i data-ikon="elden"></i>Elden harcamalar<i data-ikon="asagi"></i></summary>
       <div id="eldenListe"></div>
       <div class="ic">
@@ -78,15 +84,15 @@
         <button id="eldenYeni"><i data-ikon="arti"></i>Elden harcama ekle</button>
       </div>
     </details>
-    <details id="katKutu" class="yuzey">
+    <details id="katKutu">
       <summary><i data-ikon="etiketler"></i>Kategorilerim<i data-ikon="asagi"></i></summary>
       <div id="katListe"></div>
       <div class="ic">
-        <p class="ipucu">Kategori ekledikten sonra harcamanın altındaki listeden seç.</p>
+        <p class="ipucu">Kategori ekledikten sonra iş yerine dokunup listeden seç.</p>
         <button id="katEkle"><i data-ikon="arti"></i>Kategori ekle</button>
       </div>
     </details>
-    <details id="yedekKutu" class="yuzey">
+    <details id="yedekKutu">
       <summary><i data-ikon="kalkan"></i>Yedek<i data-ikon="asagi"></i></summary>
       <div class="ic">
         <h3>Google yedeği (otomatik)</h3>
@@ -101,12 +107,17 @@
         <input id="yedekDosya" type="file" accept=".pnyedek,application/json" hidden>
       </div>
     </details>
+    </div>
   </section>
 
   <section id="ayrinti" hidden>
     <div class="ayrintiBas"><button id="ayrintiGeri" class="simgeli" aria-label="Geri"><i data-ikon="geri"></i></button><div id="ayrintiAd"></div></div>
-    <div>
-      <p id="ayrintiDonem"></p>
+    <div class="yuzey ozetKart">
+      <div class="ay">
+        <h2 id="ayrintiDonem"></h2>
+        <button id="ayrintiOnceki" class="simgeli" aria-label="Önceki dönem"><i data-ikon="sol"></i></button>
+        <button id="ayrintiSonraki" class="simgeli" aria-label="Sonraki dönem"><i data-ikon="sag"></i></button>
+      </div>
       <p id="ayrintiTutar" class="buyukTutar"></p>
       <p id="ayrintiKiyas"></p>
     </div>
@@ -115,11 +126,11 @@
       <div id="grafik" role="group" aria-label="Aylara göre harcama, ayı seçmek için dokun"></div>
       <p id="grafikNot" class="ipucu">Çizgili ayın ekstresi henüz yüklü değil, ortalamaya katılmaz.</p>
     </div>
-    <div id="sayilar" class="yuzey"></div>
-    <h3>En çok harcanan yerler</h3>
+    <div class="listeBas"><h3>Harcamalar</h3><label class="sirala"><i data-ikon="sirala"></i><select aria-label="Sıralama"></select></label></div>
+    <div id="kapsam" class="bolmeli" role="group" aria-label="Hangi harcamalar"><button id="kapsamDonem">Bu dönem</button><button id="kapsamTum">Tüm zamanlar</button></div>
     <div id="yerler"></div>
-    <h3 id="ayrintiListeAd"></h3>
-    <div id="ayrintiListe" class="yuzey"></div>
+    <h3>Bütün aylarda</h3>
+    <div id="sayilar" class="yuzey"></div>
   </section>
 
   <section id="maske" hidden>

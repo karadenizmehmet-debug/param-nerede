@@ -82,14 +82,13 @@ function satir(i, yil, kutu) {
   const s = el(kutu ? 'label' : 'div', 'islem' + (i.say ? '' : ' sayilmaz'));
   if (kutu) s.append(kutu);
   const orta = el('span', 'orta');
-  orta.append(el('b', '', i.isyeri), el('small', '', [(i.adet > 1 ? 'son ' : '') + kisaGun(i.tarih, yil), i.banka, i.yer].filter(Boolean).join(', ')));
+  orta.append(el('b', '', i.isyeri), el('small', '', [kisaGun(i.tarih, yil), i.banka, i.yer].filter(Boolean).join(', ')));
   const etiket = [i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.tur === 'iade' && 'İade', i.tur === 'odeme' && 'Kart ödemesi'].filter(Boolean);
   if (i.not) etiket.push(i.not);
   if (etiket.length) orta.append(...etiket.map(e => el('span', 'etiket', e)));
   const sag = el('span', 'sagda');
   sag.append(el('span', 'tutar' + (i.tutar < 0 ? ' eksi' : ''), para(i.tutar)));
   if (i.tur === 'harcama' || kutu && i.tur === 'iade') sag.append(kutu ? el('small', '', katAd(katBul(i))) : katSecici(i));
-  if (i.tur === 'zincir') sag.append(el('small', '', katAd(katBul(i)))); // birkaç şube: kategori şube şube değiştirilir
   s.append(orta, sag);
   return s;
 }
@@ -163,6 +162,24 @@ for (const [id, deger] of [['gorToplam', false], ['gorOrtalama', true]]) {
   };
 }
 
+// Sıralama iki ekranda ortaktır ve hatırlanır.
+const SIRALAR = { varsayilan: 'Varsayılan', tutar: 'Yüksekten düşüğe', ad: 'Alfabetik' };
+let sira = 'varsayilan';
+try { const s = localStorage.getItem('pn_sira'); if (Object.hasOwn(SIRALAR, s)) sira = s; } catch { /* yok */ }
+const sirala = (l, ad, tutar) => sira === 'tutar' ? [...l].sort((x, y) => tutar(y) - tutar(x))
+  : sira === 'ad' ? [...l].sort((x, y) => ad(x).localeCompare(ad(y), 'tr')) : l;
+const siraSecenek = document.querySelectorAll('.sirala select');
+for (const s of siraSecenek) {
+  s.append(...Object.entries(SIRALAR).map(([k, ad]) => new Option(ad, k)));
+  s.value = sira;
+  s.onchange = () => {
+    sira = s.value;
+    for (const x of siraSecenek) x.value = sira;
+    try { localStorage.setItem('pn_sira', sira); } catch { /* yok */ }
+    ciz();
+  };
+}
+
 const aylar = () => [...new Set(v.veri.ekstreler.map(e => e.tarih.slice(0, 7)))].sort();
 const yeniden = (x, y) => x.tarih < y.tarih ? 1 : x.tarih > y.tarih ? -1 : 0;
 
@@ -178,7 +195,9 @@ export function ciz() {
   const a = [...new Set([...tam, ...elden.map(e => e.tarih)])].sort();
   $('eldenKutu').hidden = !APK;
   eldenCiz();
-  $('katKutu').hidden = !APK;
+  $('katKutu').hidden = $('kutular').hidden = $('kutularAd').hidden = !APK;
+  $('yuklu').hidden = !tam.length;
+  $('satirKutu').hidden = !a.length;
   kategorilerCiz();
   $('bosKayit').hidden = !APK || a.length > 0;
   $('aylik').hidden = !a.length;
@@ -239,7 +258,6 @@ export function ciz() {
     : [donem === '1' && !ortAylar.includes(ay) ? 'Bu dönemin ekstresi henüz yüklü değil' : donem === '1' ? 'Kıyas için başka ayların ekstresini de ekle' : `Tüm zamanların aylık ortalaması ${tamPara(genel)}`]));
   durum = { hepsi, a, ortAylar, bas, son };
   if (ayrinti) ayrintiCiz();
-  $('yuklu').hidden = !tam.length;
   if (tam.length) yukluCiz(tam);
   ozetCiz(hepsi, islemler, dolu, ort, kiyasla ? ortAylar.length : 0, ortIcinde);
   $('ayListe').replaceChildren(...ekstreler.filter(e => kartlar.includes(e)).reverse().flatMap(e => {
@@ -479,10 +497,10 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
   };
   // Sıra bütün kayıtların toplamına göredir ve her dönemde aynıdır: ay değişince satırlar yer değiştirmez.
   const genel = Object.entries(grupla(hepsi.flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]).sort((x, y) => y[1] - x[1]);
-  const sira = genel.map(([k]) => k), genelTutar = Object.fromEntries(
+  const genelTutar = Object.fromEntries(
     Object.entries(grupla(hepsi.filter(ortIcinde).flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]));
   const g = grupla(islemler);
-  const satirlar = sira.map(k => [k, g[k] || [], netTopla(g[k] || [])]);
+  const satirlar = genel.map(([k]) => [k, g[k] || [], netTopla(g[k] || [])]);
   const toplam = satirlar.reduce((s, [, , t]) => s + t, 0) || 1;
   const iadeler = islemler.filter(i => i.say && i.tur === 'iade');
   const ac = k => { acik = acik === k ? null : k; yeniAcildi = true; ciz(); yeniAcildi = false; };
@@ -514,12 +532,12 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
   };
   const yil = ay.slice(0, 4);
 
-  $('ayOzet').replaceChildren(...satirlar.map(([k, liste, tutar]) => {
+  $('ayOzet').replaceChildren(...sirala(satirlar, x => katAd(x[0]), x => x[2]).map(([k, liste, tutar]) => {
     const gosterilen = Math.round(tutar / (ort ? dolu : 1));
     let not = el('small', '', (ort ? 'ayda, ' : '') + `%${Math.round(tutar / toplam * 100)}`);
     if (kiyasAy) not = kiyasYaz(kiyas(gosterilen, (genelTutar[k] || 0) / kiyasAy));
     const b = el('button', 'ozet' + (tutar ? '' : ' bosKat')), orta = el('span', 'orta'), sag = el('span', 'sagda');
-    orta.append(el('b', '', katAd(k)), el('small', '', `${liste.length} harcama`));
+    orta.append(el('b', '', katAd(k)), el('small', '', `${liste.length} harcama` + (kiyasAy && tutar ? `, %${Math.round(tutar / toplam * 100)}` : '')));
     sag.append(el('span', 'tutar', para(gosterilen)), not);
     b.append(simgeYap(k), orta, sag, ikon('sag'));
     b.onclick = () => ayrintiAc(k);
@@ -536,7 +554,7 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
   simge.append(ikon('iade'));
   const bulunamayan = iadeler.filter(i => !i.es).length;
   $('iadeOzet').replaceChildren(yap('iade', simge, 'İadeler', `${iadeler.length} iade`,
-    -iadeler.reduce((t, i) => t + i.tutar, 0), bulunamayan ? `${bulunamayan} eşleşmedi` : 'toplam', () => iadeler.length
+    -iadeler.reduce((t, i) => t + i.tutar, 0) || 0, bulunamayan ? `${bulunamayan} eşleşmedi` : 'toplam', () => iadeler.length
       ? [el('p', 'hesap', 'Eşleşen iade, alışverişinden düşülür.' + (bulunamayan
         ? ` Eşleşmeyen ${para(-iadeler.filter(i => !i.es).reduce((t, i) => t + i.tutar, 0))} düşülmedi; ekstre borcun bu kadar daha düşük.` : '')),
         ...[...iadeler].sort(yeniden).map(i => satir({ ...i, tur: 'iadeListe', not: i.es
@@ -546,7 +564,7 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
 
 // ---- ayrıntı ekranı: bir kategori (veya 'hepsi') ay ay ----
 let durum = null;    // son çizimin verisi
-let ayrinti = null;  // {k, m}; m seçili ay, null ise ana ekrandaki dönem
+let ayrinti = null;  // {k, m, tum, yer, acikListe}; m seçili ay, null ise ana ekrandaki dönem; tum: listede bütün aylar; yer: açık iş yeri
 let ekranaGit = () => {};
 let donusYeri = 0;
 export const ekranBagla = f => { ekranaGit = f; };
@@ -568,23 +586,6 @@ export function ayrintiKapat() {
 }
 $('ayrintiGeri').onclick = ayrintiKapat;
 $('ayAy').onclick = () => ayrintiAc('hepsi');
-
-// Aynı iş yerinin harcamaları tek satır: tutarlar toplanır, en büyük toplam önce.
-function isyeriBirlestir(liste) {
-  const m = new Map();
-  for (const i of [...liste].sort(yeniden)) {
-    const g = isyeriGrubu(i.isyeri), y = m.get(g.anahtar);
-    if (!y) { m.set(g.anahtar, { ...i, adet: 1, ilkAd: i.isyeri }); continue; }
-    if (anahtar(y.ilkAd) !== anahtar(i.isyeri)) { y.tur = 'zincir'; y.isyeri = g.ad; }
-    y.net += i.net;
-    y.iadeTutar += i.iadeTutar;
-    y.adet++;
-    y.taksit = null; // birden çok harcamanın ortak taksiti olmaz
-    if (y.banka !== i.banka) y.banka = '';
-    if (y.yer !== i.yer) y.yer = '';
-  }
-  return [...m.values()].sort((x, y) => y.net - x.net);
-}
 
 function ayrintiCiz() {
   const { hepsi, a, ortAylar, bas, son } = durum, { k, m } = ayrinti;
@@ -636,7 +637,7 @@ function ayrintiCiz() {
     b.disabled = !a.includes(x);
     b.onclick = () => {
       const yer = $('grafik').scrollLeft;
-      ayrinti.m = x;
+      ayrinti.m = x === m && donem !== '1' ? null : x; // seçili aya yeniden dokununca dönemin tamamı
       ayrintiCiz();
       $('grafik').scrollLeft = yer;
     };
@@ -658,28 +659,47 @@ function ayrintiCiz() {
     return e;
   }));
 
-  // En çok harcanan yerler (tüm zamanlar)
-  const yerler = new Map();
-  for (const i of butun) {
-    const g = isyeriGrubu(i.isyeri), y = yerler.get(g.anahtar) ?? { k: g.anahtar, ad: g.ad ?? i.isyeri, tutar: 0, liste: [] };
-    y.tutar += i.net;
-    y.liste.push(i);
-    yerler.set(g.anahtar, y);
+  for (const [id, yon] of [['ayrintiOnceki', -1], ['ayrintiSonraki', 1]]) {
+    const hedef = m ? a[a.indexOf(m) + yon] : komsu(a, ay, donem, yon);
+    $(id).style.visibility = !m && donem === 'tum' ? 'hidden' : '';
+    $(id).disabled = !hedef;
+    $(id).onclick = () => {
+      if (m) { ayrinti.m = hedef; ayrintiCiz(); } else { ay = hedef; ciz(); }
+      $('grafik').querySelector('.secili')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    };
   }
-  const ilk = [...yerler.values()].sort((x, y) => y.tutar - x.tutar).slice(0, 5);
+
+  // Harcamalar iş yerine göre; dokununca o yerdeki ödemeler açılır.
+  for (const [id, deger] of [['kapsamDonem', false], ['kapsamTum', true]]) {
+    $(id).classList.toggle('secili', !!ayrinti.tum === deger);
+    $(id).setAttribute('aria-pressed', !!ayrinti.tum === deger);
+    $(id).onclick = () => { ayrinti.tum = deger; ayrintiCiz(); };
+  }
+  const yerler = isyerineGore(ayrinti.tum ? butun : liste);
+  const enBuyuk = Math.max(...yerler.map(y => y.tutar), 1), yil = (m ?? son).slice(0, 4);
+  const gosterilen = ayrinti.acikListe || yerler.length <= 12 ? yerler : yerler.slice(0, 10);
   const yerGoster = [];
   $('yerler').className = 'yuzey ' + $('grafik').className;
-  $('yerler').replaceChildren(...ilk.map(y => {
-    const grup = el('div', 'yerGrup'), e = el('button', 'yer'), c = el('span', 'cizgi');
+  $('yerler').replaceChildren(...gosterilen.map(y => {
+    const grup = el('div', 'yerGrup'), e = el('button', 'yer'), c = el('span', 'cizgi'), ilk = y.liste[0], tek = y.liste.length === 1;
     c.append(el('i'));
-    c.firstChild.style.width = y.tutar / ilk[0].tutar * 100 + '%';
-    e.append(el('b', '', y.ad), el('span', 'tutar', tamPara(y.tutar)), c, el('small', '', `${y.liste.length} harcama`), ikon('asagi'));
+    c.firstChild.style.width = y.tutar / enBuyuk * 100 + '%';
+    const alt = [tek ? kisaGun(ilk.tarih, yil) : `${y.liste.length} harcama, son ${kisaGun(ilk.tarih, yil)}`,
+      tek && ilk.banka, tek && ilk.taksit && `${ilk.taksit[0]}/${ilk.taksit[1]} taksit`, tumu && katAd(katBul(ilk))];
+    e.append(el('b', '', y.ad), el('span', 'tutar', para(y.tutar)), el('small', '', alt.filter(Boolean).join(', ')), c, ikon('asagi'));
     const odemeler = el('div', 'odemeler');
-    odemeler.append(...[...y.liste].sort(yeniden).map(i => {
+    odemeler.append(...y.liste.map(i => {
       const s = el('div'), sol = el('span');
-      const not = [i.banka, i.isyeri !== y.ad && i.isyeri, i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.iadeTutar && `${para(i.iadeTutar)} iade edildi`];
+      const not = [i.banka, i.yer, i.isyeri !== y.ad && i.isyeri, i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.iadeTutar && `${para(i.iadeTutar)} iade edildi`];
       sol.append(el('b', '', gun(i.tarih)), el('small', '', not.filter(Boolean).join(', ')));
       s.append(sol, el('span', 'tutar', para(i.net)));
+      return s;
+    }));
+    // Kategori iş yeri adına bağlıdır; zincirde her şubenin adı ayrıdır.
+    const adlar = [...new Map(y.liste.map(i => [anahtar(i.isyeri), i])).values()];
+    odemeler.prepend(...adlar.map(i => {
+      const s = el('div', 'katSatir');
+      s.append(el('small', '', adlar.length > 1 ? `Kategori, ${i.isyeri}` : 'Kategori'), katSecici(i));
       return s;
     }));
     const goster = () => {
@@ -694,11 +714,25 @@ function ayrintiCiz() {
     grup.append(e, odemeler);
     return grup;
   }));
+  if (!yerler.length) $('yerler').append(el('p', 'hesap', 'Bu dönemde harcama yok.'));
+  if (gosterilen.length < yerler.length) {
+    const b = el('button', 'dahaCok', `${yerler.length} iş yerinin hepsini göster`);
+    b.onclick = () => { ayrinti.acikListe = true; ayrintiCiz(); };
+    $('yerler').append(b);
+  }
+}
 
-  $('ayrintiListeAd').textContent = tumu ? 'Bu dönemin en büyükleri' : 'Bu dönemin harcamaları';
-  const goster = tumu ? isyeriBirlestir(liste).slice(0, 10) : [...liste].sort(yeniden);
-  $('ayrintiListe').replaceChildren(...(goster.length ? goster.map(i => satir({ ...i, tutar: i.net, not: [i.adet > 1 && `${i.adet} harcamanın toplamı`, i.iadeTutar && `${para(i.iadeTutar)} iade edildi`].filter(Boolean).join(', ') }, (m ?? son).slice(0, 4)))
-    : [el('p', 'hesap', 'Bu dönemde harcama yok.')]));
+// Aynı iş yerinin harcamaları tek satır. Varsayılan sıra: en son harcanan yer önce.
+function isyerineGore(liste) {
+  const m = new Map();
+  for (const i of [...liste].sort(yeniden)) {
+    const g = isyeriGrubu(i.isyeri), y = m.get(g.anahtar) ?? { k: g.anahtar, ad: i.isyeri, tutar: 0, liste: [] };
+    if (y.liste.length && anahtar(y.liste[0].isyeri) !== anahtar(i.isyeri)) y.ad = g.ad;
+    y.tutar += i.net;
+    y.liste.push(i);
+    m.set(g.anahtar, y);
+  }
+  return sirala([...m.values()], y => y.ad, y => y.tutar);
 }
 
 // ---- yedek ----
