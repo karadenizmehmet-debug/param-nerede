@@ -14,7 +14,8 @@ function dogrula(v) {
   return { ...v, kurallar: v.kurallar && typeof v.kurallar === 'object' ? v.kurallar : {},
     kategoriler: (Array.isArray(v.kategoriler) ? v.kategoriler : []).filter(k => /^o\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.renk)),
     elden: (Array.isArray(v.elden) ? v.elden : []).filter(k => /^e\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.tutar) && k.tutar > 0
-      && /^\d{4}-\d{2}-\d{2}$/.test(k.tarih) && Number.isInteger(k.adet) && k.adet >= 1 && k.adet <= 60) };
+      && /^\d{4}-\d{2}-\d{2}$/.test(k.tarih) && Number.isInteger(k.adet) && k.adet >= 1 && k.adet <= 60)
+      .map(({ zamlar, ...k }) => ({ ...k, ...(Array.isArray(zamlar) && { zamlar: zamlar.filter(z => Number.isInteger(z?.n) && z.n >= 1 && z.n < k.adet && Number.isInteger(z.tutar) && z.tutar > 0) }) })) };
 }
 
 export function yukle() {

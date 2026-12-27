@@ -165,17 +165,21 @@
     <h2 id="eldenBaslik"></h2>
     <label for="eldenAd">Ne için?</label>
     <input id="eldenAd" type="text" maxlength="40" autocomplete="off" placeholder="Okul taksiti">
-    <div class="bolmeli" role="group" aria-label="Tekrar"><button type="button" id="eldenTek">Tek sefer</button><button type="button" id="eldenAylik">Her ay</button></div>
+    <div id="eldenTekrar" class="bolmeli" role="group" aria-label="Tekrar"><button type="button" id="eldenTek">Tek sefer</button><button type="button" id="eldenAylik">Her ay</button></div>
     <label for="eldenTutar" id="eldenTutarYazi"></label>
     <input id="eldenTutar" type="text" inputmode="decimal" autocomplete="off" placeholder="1.500">
     <label for="eldenTarih" id="eldenTarihYazi"></label>
     <input id="eldenTarih" type="date">
     <p id="eldenAyKutu"><label for="eldenAy">Kaç ay sürecek?</label><input id="eldenAy" type="number" inputmode="numeric" min="2" max="60"></p>
+    <p id="eldenZamYazi">Şu ödemeden itibaren yeni tutar</p>
+    <div id="eldenZamlar"></div>
+    <button type="button" id="eldenZam" class="ikinci"><i data-ikon="arti"></i>Fiyat değişti</button>
+    <p id="eldenSonKutu"><label for="eldenSon">Son ödeme</label><select id="eldenSon"></select><small>Erken bittiyse öne al, uzadıysa ileri al.</small></p>
     <label for="eldenKat">Kategori</label>
     <select id="eldenKat"></select>
     <p id="eldenOzet" class="ipucu"></p>
     <p id="eldenHata" class="hata" role="alert"></p>
-    <div><button type="button" id="eldenVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
+    <div class="altDugme"><button type="button" id="eldenVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
   </form>
 </dialog>
 <dialog id="adPencere" aria-labelledby="adBaslik">

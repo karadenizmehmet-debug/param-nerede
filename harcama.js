@@ -6,7 +6,7 @@ import { DONEMLER, aralik, donemAdi, kaydir, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
 import { esle } from './iade.js';
-import { EN_COK_AY, donemAyi, eldenAylar, odemeGunu, tutarOku } from './elden.js';
+import { EN_COK_AY, donemAyi, eldenAylar, odemeGunu, odemeTutari, toplamTutar, tutarOku } from './elden.js';
 import { sadele } from './maske.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
@@ -275,8 +275,8 @@ function eldenCiz() {
     const s = el('div', 'islem'), orta = el('span', 'orta');
     const odenen = Array.from({ length: k.adet }, (_, n) => odemeGunu(k.tarih, n)).filter(t => t <= g).length;
     orta.append(el('b', '', k.ad), el('small', '', k.adet === 1 ? `${para(k.tutar)}, ${gun(k.tarih)}`
-      : `Ayda ${para(k.tutar)}, ${odenen}/${k.adet} ödendi` + (odenen < k.adet ? `, sıradaki ${gun(odemeGunu(k.tarih, odenen))}` : '')));
-    s.append(orta, dugme('kalem', `${k.ad} kaydını düzenle`, () => eldenSor(k)), dugme('sil', `${k.ad} kaydını sil`, () => {
+      : `Ayda ${para(odemeTutari(k, Math.min(odenen, k.adet - 1)))}, ${odenen}/${k.adet} ödendi` + (odenen < k.adet ? `, sıradaki ${gun(odemeGunu(k.tarih, odenen))}` : ', bitti')));
+    s.append(orta, dugme('kalem', `${k.ad} kaydını güncelle`, () => eldenSor(k)), dugme('sil', `${k.ad} kaydını sil`, () => {
       if (!confirm(`${k.ad} silinsin mi?` + (k.adet > 1 ? ' Eklenen bütün aylardan kalkar.' : ''))) return;
       if (!v.eldenSil(k.id)) bildir('Silinemedi');
       ciz();
@@ -287,7 +287,7 @@ function eldenCiz() {
 
 export function eldenSor(eski) {
   const p = $('eldenPencere'), ad = $('eldenAd'), kat = $('eldenKat');
-  $('eldenBaslik').textContent = eski ? 'Harcamayı düzenle' : 'Elden harcama ekle';
+  $('eldenBaslik').textContent = eski ? 'Güncelle' : 'Elden harcama ekle';
   ad.value = eski?.ad ?? '';
   $('eldenTutar').value = eski ? (eski.tutar / 100).toLocaleString('tr-TR', { minimumFractionDigits: eski.tutar % 100 ? 2 : 0 }) : '';
   $('eldenTarih').value = eski?.tarih ?? bugun();
@@ -299,37 +299,81 @@ export function eldenSor(eski) {
   katTahmin();
   kat.onchange = () => { elle = true; };
   let aylik = !!eski && eski.adet > 1;
+  // Güncellemede ay sayısı yerine son ödeme seçilir: erken bitirmek veya uzatmak için.
+  const devam = aylik;
+  const gunYaz = (n, ay = 'long') => new Date(odemeGunu($('eldenTarih').value || eski.tarih, n) + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: ay, year: 'numeric' });
+  const secenekler = (s, ilk, son, deger, yaz) => {
+    s.replaceChildren(...Array.from({ length: son - ilk + 1 }, (_, i) => new Option(yaz(ilk + i), ilk + i)));
+    s.value = Math.min(Math.max(deger, ilk), son);
+  };
+  const ayOku = () => devam ? Number($('eldenSon').value) : Number($('eldenAy').value);
+  let zamlar = (eski?.zamlar ?? []).map(z => ({ n: z.n, yazi: (z.tutar / 100).toLocaleString('tr-TR') }));
+  // Son ödemeden sonrasına düşen değişiklik yok sayılır; geçmişe kaydırılmaz.
+  const gecerli = () => zamlar.filter(z => z.n < ayOku());
+  const zamCiz = () => $('eldenZamlar').replaceChildren(...gecerli().map(z => {
+    const s = el('div', 'zam'), sec = el('select'), t = el('input');
+    secenekler(sec, 1, ayOku() - 1, z.n, n => gunYaz(n, 'short'));
+    sec.setAttribute('aria-label', 'Hangi ödemeden itibaren');
+    sec.onchange = () => { z.n = Number(sec.value); yenile(); };
+    Object.assign(t, { type: 'text', inputMode: 'decimal', autocomplete: 'off', value: z.yazi, placeholder: 'Yeni tutar' });
+    t.setAttribute('aria-label', 'Yeni aylık tutar');
+    t.oninput = () => { z.yazi = t.value; yenile(); };
+    s.append(sec, t, dugme('sil', 'Fiyat değişikliğini sil', () => { zamlar = zamlar.filter(x => x !== z); zamCiz(); yenile(); }));
+    s.lastChild.type = 'button';
+    return s;
+  }));
+  const sonCiz = () => { if (devam) secenekler($('eldenSon'), 1, EN_COK_AY, Number($('eldenSon').value) || eski.adet, n => `${gunYaz(n - 1)} (${n}. ödeme)`); };
+  $('eldenSon').replaceChildren();
+  sonCiz();
+  zamCiz();
+  $('eldenSon').onchange = () => { zamCiz(); yenile(); };
+  $('eldenZam').onclick = () => {
+    // Varsayılan: sıradaki ödeme.
+    const odenen = Array.from({ length: ayOku() }, (_, n) => odemeGunu($('eldenTarih').value, n)).filter(t => t <= bugun()).length;
+    zamlar.push({ n: Math.max(1, Math.min(odenen, ayOku() - 1)), yazi: '' });
+    zamCiz();
+    yenile();
+    $('eldenZamlar').lastChild.querySelector('input').focus();
+  };
   const yenile = () => {
     for (const [id, d] of [['eldenTek', false], ['eldenAylik', true]]) {
       $(id).classList.toggle('secili', aylik === d);
       $(id).setAttribute('aria-pressed', aylik === d);
     }
-    $('eldenAyKutu').hidden = !aylik;
+    $('eldenTekrar').hidden = devam;
+    $('eldenAyKutu').hidden = !aylik || devam;
+    $('eldenSonKutu').hidden = !devam;
+    $('eldenZam').hidden = !devam || ayOku() < 2;
+    $('eldenZamYazi').hidden = !gecerli().length || !devam;
     $('eldenTarihYazi').textContent = aylik ? 'İlk ödeme günü' : 'Tarih';
-    $('eldenTutarYazi').textContent = aylik ? 'Aylık tutar (TL)' : 'Tutar (TL)';
-    const t = tutarOku($('eldenTutar').value), n = Number($('eldenAy').value), g = $('eldenTarih').value;
-    $('eldenOzet').textContent = aylik && t && g && n >= 2 && n <= EN_COK_AY && Number.isInteger(n)
-      ? `Toplam ${para(t * n)}, son ödeme ${gun(odemeGunu(g, n - 1))}. Günü gelen ay kendiliğinden eklenir.` : '';
+    $('eldenTutarYazi').textContent = devam ? 'Başlangıçtaki aylık tutar (TL)' : aylik ? 'Aylık tutar (TL)' : 'Tutar (TL)';
+    const t = tutarOku($('eldenTutar').value), n = ayOku(), g = $('eldenTarih').value;
+    $('eldenOzet').textContent = aylik && t && g && n >= (devam ? 1 : 2) && n <= EN_COK_AY && Number.isInteger(n) && gecerli().every(z => tutarOku(z.yazi))
+      ? `Toplam ${para(toplamTutar({ tutar: t, adet: n, zamlar: gecerli().map(z => ({ n: z.n, tutar: tutarOku(z.yazi) })) }))}, son ödeme ${gun(odemeGunu(g, n - 1))}. Günü gelen ay kendiliğinden eklenir.` : '';
   };
   $('eldenTek').onclick = () => { aylik = false; yenile(); };
   $('eldenAylik').onclick = () => { aylik = true; yenile(); };
   ad.oninput = katTahmin;
-  for (const id of ['eldenTutar', 'eldenTarih', 'eldenAy']) $(id).oninput = yenile;
+  for (const id of ['eldenTutar', 'eldenTarih', 'eldenAy']) $(id).oninput = () => { if (id === 'eldenTarih' && devam && $(id).value) { sonCiz(); zamCiz(); } yenile(); };
   $('eldenForm').oninput = () => { $('eldenHata').textContent = ''; };
   $('eldenVazgec').onclick = () => p.close();
   $('eldenForm').onsubmit = e => {
     e.preventDefault();
     const isim = ad.value.replace(/\s+/g, ' ').trim(), tutar = tutarOku($('eldenTutar').value), tarih = $('eldenTarih').value;
-    const adet = aylik ? Number($('eldenAy').value) : 1;
+    const adet = aylik ? ayOku() : 1;
     const hata = !isim ? 'Ne için olduğunu yaz.' : !tutar ? 'Tutarı rakamla yaz, örneğin 1.500 veya 1500,50.' : !/^20\d{2}-/.test(tarih) ? 'Tarih seç.'
-      : aylik && !(Number.isInteger(adet) && adet >= 2 && adet <= EN_COK_AY) ? `Ay sayısı 2 ile ${EN_COK_AY} arasında olmalı.` : '';
+      : aylik && !(Number.isInteger(adet) && adet >= (devam ? 1 : 2) && adet <= EN_COK_AY) ? `Ay sayısı 2 ile ${EN_COK_AY} arasında olmalı.`
+        : gecerli().some(z => !tutarOku(z.yazi)) ? 'Yeni tutarı rakamla yaz veya o satırı sil.'
+          : new Set(gecerli().map(z => z.n)).size < gecerli().length ? 'Aynı aya iki fiyat yazılmış.' : '';
     $('eldenHata').textContent = hata;
-    if (hata) return;
+    if (hata) return $('eldenHata').scrollIntoView({ block: 'center' });
     const kural = kat.value === katBul({ isyeri: isim }) ? {} : { [anahtar(isim)]: kat.value };
-    if (!v.eldenKaydet({ id: eski?.id, ad: isim, tutar, tarih, adet }, kural)) { $('eldenHata').textContent = 'Kaydedilemedi.'; return; }
+    if (!v.eldenKaydet({ id: eski?.id, ad: isim, tutar, tarih, adet,
+      ...(adet > 1 && gecerli().length && { zamlar: gecerli().map(z => ({ n: z.n, tutar: tutarOku(z.yazi) })) }) }, kural)) { $('eldenHata').textContent = 'Kaydedilemedi.'; return; }
     p.close();
     // Eklenen harcamanın göründüğü döneme git (ileri tarihliyse olduğu yerde kal).
-    if (tarih <= bugun()) {
+    if (eski) bildir(`${isim} güncellendi`);
+    else if (tarih <= bugun()) {
       const son = Array.from({ length: adet }, (_, n) => odemeGunu(tarih, n)).filter(t => t <= bugun()).at(-1);
       ay = donemAyi(son, kesimler());
       bildir(`${isim} eklendi`);

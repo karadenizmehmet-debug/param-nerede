@@ -126,7 +126,7 @@ details[open] > summary .ikon:last-child { transform:rotate(180deg); }
 #aylik details { margin-top:12px; }
 .ic { display:grid; gap:8px; padding:2px 14px 14px; }
 .ic label { font-weight:500; margin-top:6px; }
-input:is([type=text],[type=date],[type=number]), textarea, #eldenKat { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
+input:is([type=text],[type=date],[type=number]), textarea, #eldenPencere select { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
 
 #gorunum { margin-top:14px; }
 #katListe, #eldenListe { border-top:1px solid var(--cizgi); }
@@ -137,7 +137,7 @@ input:is([type=text],[type=date],[type=number]), textarea, #eldenKat { width:100
 dialog { width:min(360px,calc(100vw - 32px)); padding:20px; border:0; border-radius:18px; background:var(--yuzey); color:var(--yazi); }
 dialog::backdrop { background:rgb(6 16 14 / .55); }
 dialog form { display:grid; gap:8px; }
-dialog form > div:not(.bolmeli) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+dialog form > div:not(.bolmeli, #eldenZamlar) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 dialog label { margin-top:6px; font-weight:500; }
 #desenPencere h2 + p { margin-top:4px; color:var(--soluk); }
 #desenAlan { display:block; width:min(280px,100%); margin:12px auto; touch-action:none; }
@@ -191,7 +191,12 @@ nav .secili { color:var(--ana); font-weight:700; }
 .secenek:focus-within { outline:3px solid var(--ana); outline-offset:2px; }
 #eldenPencere { max-height:calc(100dvh - 24px); overflow:auto; }
 #eldenPencere form > div:first-of-type { margin-top:6px; }
-#eldenAyKutu { display:grid; gap:8px; }
+#eldenAyKutu, #eldenSonKutu { display:grid; gap:8px; }
+#eldenZamlar { display:grid; gap:8px; }
+#eldenZamlar:empty { display:none; }
+#eldenPencere form .zam { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 40px; gap:6px; align-items:center; }
+.zam .simgeli { width:40px; color:var(--soluk); }
+.zam select { padding:10px 6px; }
 #eldenOzet { min-height:2.8em; }
 
 footer { padding:20px 16px 24px; text-align:center; font-size:.85rem; color:var(--soluk); }
@@ -234,3 +239,6 @@ footer a { display:inline-block; padding:12px; color:var(--ana); }
 .yer small { white-space:nowrap; }
 .cizgi { align-self:center; height:8px; }
 .cizgi i { display:block; height:100%; border-radius:0 4px 4px 0; background:var(--k); }
+#eldenZamYazi { margin-top:6px; font-weight:500; }
+#eldenPencere { padding-bottom:0; }
+#eldenPencere .altDugme { position:sticky; bottom:0; margin:0 -20px; padding:10px 20px 16px; background:var(--yuzey); border-top:1px solid var(--cizgi); }
