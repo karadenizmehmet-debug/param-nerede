@@ -3,10 +3,10 @@ import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
 import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
-import { ayrintiKapat, ekranBagla, eldenSor, kayitliMi, onizle } from './harcama.js';
+import { ayrintiKapat, ekranBagla, eldenSor, kayitliMi, onizle, oneriKapat } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.17.2';
+const APP_VERSION = '0.18.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -68,8 +68,8 @@ if (APK?.guncelle) {
 
 // ---- ekranlar ----
 function goster(ekran) {
-  for (const id of ['harcama', 'ayrinti', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
-  $('sekmeHarcama').classList.toggle('secili', ekran === 'harcama' || ekran === 'ayrinti');
+  for (const id of ['harcama', 'ayrinti', 'oneri', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
+  $('sekmeHarcama').classList.toggle('secili', ['harcama', 'ayrinti', 'oneri'].includes(ekran));
   $('sekmeMaske').classList.toggle('secili', ekran === 'maske');
   $('sekmeHarcama').setAttribute('aria-current', ekran === 'harcama' ? 'page' : 'false');
   $('sekmeMaske').setAttribute('aria-current', ekran === 'maske' ? 'page' : 'false');
@@ -77,7 +77,7 @@ function goster(ekran) {
   scrollTo(0, 0);
 }
 ekranBagla(goster);
-$('sekmeHarcama').onclick = () => { if (!ayrintiKapat()) goster('harcama'); };
+$('sekmeHarcama').onclick = () => { if (!ayrintiKapat() && !oneriKapat()) goster('harcama'); };
 $('sekmeMaske').onclick = () => goster('maske');
 
 // Android geri tuşu: true dönerse uygulama kapanmaz.
@@ -85,7 +85,7 @@ window.geri = () => {
   const pencere = document.querySelector('dialog[open]');
   if (pencere) { pencere.close(); return true; }
   if (!$('onizleme').hidden) { $('onVazgec').click(); return true; }
-  if (ayrintiKapat()) return true;
+  if (ayrintiKapat() || oneriKapat()) return true;
   if ($('harcama').hidden) { goster('harcama'); return true; }
   return false;
 };

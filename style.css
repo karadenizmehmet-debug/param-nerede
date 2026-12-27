@@ -207,9 +207,9 @@ footer a { display:inline-block; padding:12px; color:var(--ana); }
 .k-hepsi { --k:var(--ana); }
 .ozetKart { padding:4px 16px 14px; }
 #aylik .ozetKart { margin-top:12px; padding-bottom:0; }
-#ayAy { width:calc(100% + 32px); margin:8px -16px 0; min-height:50px; padding:0 14px 0 16px; border-top:1px solid var(--cizgi); border-radius:0; background:transparent; color:var(--ana); font-size:.92rem; }
-#ayAy .ikon { width:19px; height:19px; }
-#ayAy .ikon:last-child { margin-left:auto; }
+#ayAy, #oneriAc { width:calc(100% + 32px); margin:8px -16px 0; min-height:50px; padding:0 14px 0 16px; border-top:1px solid var(--cizgi); border-radius:0; background:transparent; color:var(--ana); font-size:.92rem; }
+#ayAy .ikon, #oneriAc .ikon { width:19px; height:19px; }
+#ayAy .ikon:last-child, #oneriAc .ikon:last-child { margin-left:auto; }
 .listeBas { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 #aylik .listeBas { margin:14px 0 8px; }
 .listeBas h3, #kutularAd { margin:0 !important; font-size:1.05rem; font-weight:600; }
@@ -265,3 +265,25 @@ footer a { display:inline-block; padding:12px; color:var(--ana); }
 #eldenPencere { padding-bottom:0; }
 #eldenPencere .altDugme { position:sticky; bottom:0; margin:0 -20px; padding:10px 20px 16px; background:var(--yuzey); border-top:1px solid var(--cizgi); }
 #yukluTablo td small { display:block; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+/* öneriler */
+#oneriAc { margin-top:0; }
+#oneri { gap:14px; grid-template-columns:minmax(0,1fr); }
+#oneri h3 { margin:8px 0 -4px; font-size:1.05rem; font-weight:600; }
+#oneri .ozetKart { padding-top:14px; }
+#oneriOrt { margin-top:4px; }
+#oneriSerit { display:flex; gap:3px; height:14px; margin:14px 0 10px; border-radius:7px; overflow:hidden; }
+#oneriSerit span { flex:0 1 0; background:var(--secili); }
+#oneriSerit span:last-child, #oneriPay div:last-child dt::before { background:var(--k-kis); }
+#oneri { --k-kis:#cf5f22; }
+[data-theme="light"] #oneriSerit span:first-child, [data-theme="light"] #oneriPay div:first-child dt::before { background:#a9bbb4; }
+#oneriPay { display:flex; justify-content:space-between; gap:12px; margin:0; }
+#oneriPay dt { display:flex; align-items:center; gap:6px; font-size:.88rem; color:var(--soluk); }
+#oneriPay dt::before { content:""; width:10px; height:10px; border-radius:3px; background:var(--secili); }
+#oneriPay dd { margin:0; font:700 1.2rem var(--rakam); }
+#oneriOzet { margin-top:12px; font-size:.92rem; }
+.oneri { align-items:flex-start; padding:14px 12px; }
+.oneri + .oneri { border-top:1px solid var(--cizgi); }
+.oneri > .ikon { align-self:center; }
+.oneri .orta small { margin-top:2px; font-size:.88rem; line-height:1.45; }
+.kalan { display:inline-block; margin-top:6px; padding:3px 9px; border-radius:7px; background:var(--iyiZemin); color:var(--iyi); font-weight:600; font-size:.88rem; }

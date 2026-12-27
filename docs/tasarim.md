@@ -47,3 +47,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - v0.17: Ayrıntı ekranında iş yeri ve harcama listeleri birleşti: iş yerine göre, seçili döneme (veya "Tüm zamanlar"a) ait; kategori açılan satırdan değişir. Sıralama (Varsayılan, Yüksekten düşüğe, Alfabetik) iki ekranda ortak ve hatırlanır (`pn_sira`). Varsayılan: kategorilerde sabit sıra, iş yerlerinde en yeni önce.
 - v0.17.1: İş yeri anahtarında noktalama ayraç sayılır ("X *Y" = "X Y"); eski biçimde kayıtlı kategori düzeltmeleri okunmaya devam eder.
 - v0.17.2: Dönem bütün kayıtları kapsıyorsa "Bu dönem / Tüm zamanlar" seçimi gizlenir.
+- v0.18: "Nereden kısabilirim?" ekranı (`oneri.js`): son 6 tam ekstre ayına sabit kurallarla bakar (yeme içme, internet alışverişi, artan kategori, abonelik, zam, sık market, küçük harcama, taksit payı, faiz). Ağ ve yapay zekâ yok. Gelir bilinmediği için "çok/az" yargısı vermez.

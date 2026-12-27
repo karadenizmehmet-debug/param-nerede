@@ -5,6 +5,7 @@ import { KATEGORILER, anahtar, isyeriGrubu, kategori } from './kategori.js';
 import { DONEMLER, aralik, donemAdi, kaydir, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
+import { oneriler } from './oneri.js';
 import { esle } from './iade.js';
 import { EN_COK_AY, donemAyi, eldenAylar, odemeGunu, odemeTutari, toplamTutar, tutarOku } from './elden.js';
 import { sadele } from './maske.js';
@@ -566,12 +567,13 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
 let durum = null;    // son çizimin verisi
 let ayrinti = null;  // {k, m, tum, yer, acikListe}; m seçili ay, null ise ana ekrandaki dönem; tum: listede bütün aylar; yer: açık iş yeri
 let ekranaGit = () => {};
-let donusYeri = 0;
+let donusYeri = 0, donusEkran = 'harcama';
 export const ekranBagla = f => { ekranaGit = f; };
 
-function ayrintiAc(k) {
+function ayrintiAc(k, m = donem === '1' ? ay : null, tum = false) {
   donusYeri = scrollY;
-  ayrinti = { k, m: donem === '1' ? ay : null };
+  donusEkran = $('oneri').hidden ? 'harcama' : 'oneri';
+  ayrinti = { k, m, tum };
   ayrintiCiz();
   ekranaGit('ayrinti');
   const g = $('grafik');
@@ -580,12 +582,54 @@ function ayrintiAc(k) {
 export function ayrintiKapat() {
   if (!ayrinti) return false;
   ayrinti = null;
-  ekranaGit('harcama');
+  if (donusEkran === 'oneri') oneriCiz(); // kategori değişmiş olabilir
+  ekranaGit(donusEkran);
   scrollTo(0, donusYeri);
   return true;
 }
 $('ayrintiGeri').onclick = ayrintiKapat;
 $('ayAy').onclick = () => ayrintiAc('hepsi');
+
+// ---- öneriler ----
+let oneriDonus = 0;
+$('oneriAc').onclick = () => { oneriDonus = scrollY; oneriCiz(); ekranaGit('oneri'); };
+export function oneriKapat() {
+  if ($('oneri').hidden) return false;
+  ekranaGit('harcama');
+  scrollTo(0, oneriDonus);
+  return true;
+}
+$('oneriGeri').onclick = oneriKapat;
+
+function oneriCiz() {
+  const { hepsi, ortAylar } = durum;
+  // Bankalardan birinin ekstresi eksik ay kıyası bozar; yeterince tam ay varsa yalnız onlara bakılır.
+  const tamAylar = ortAylar.filter(x => !bankaDurumu(x).includes('eksik'));
+  const aylar = (tamAylar.length ? tamAylar : ortAylar).slice(-6);
+  const s = oneriler(aylar.map(x => ({ ay: x, islemler: hepsi.filter(e => e.tarih.startsWith(x)).flatMap(e => e.islemler).filter(i => i.net > 0) })), katBul);
+  const pay = s.ort ? s.kisilabilir / s.ort : 0;
+  $('oneriAlt').textContent = s.n > 1 ? `Aylık ortalama harcaman, ${s.n} ekstre ayına göre` : `${ayAdi(s.ay)} harcaman`;
+  $('oneriOrt').replaceChildren(...buyukPara(Math.round(s.ort)));
+  $('oneriSerit').firstElementChild.style.flexGrow = 1 - pay;
+  $('oneriSerit').lastElementChild.style.flexGrow = pay;
+  $('oneriPay').replaceChildren(...[['Temel ve düzenli', s.ort - s.kisilabilir], ['Kısılabilir', s.kisilabilir]].map(([ad, t]) => {
+    const e = el('div');
+    e.append(el('dt', '', ad), el('dd', 'tutar', tamPara(t)));
+    return e;
+  }));
+  $('oneriOzet').textContent = s.kisilabilir ? `Kısılabilir: yeme içme, internet alışverişi, giyim, eğlence ve abonelik. Bunları %10 azaltırsan ayda ${tamPara(s.kisilabilir / 10)}, yılda ${tamPara(s.kisilabilir * 1.2)} cebinde kalır.` : '';
+  $('oneriListe').replaceChildren(...s.liste.map(o => {
+    const b = el('button', 'ozet oneri'), orta = el('span', 'orta');
+    const simge = o.k === 'hepsi' ? el('span', 'simge k-diger') : simgeYap(o.k);
+    if (o.k === 'hepsi') simge.append(ikon('cuzdan'));
+    orta.append(el('b', '', o.baslik ?? `${katAd(o.k)} son ayda arttı`), el('small', '', o.metin));
+    if (o.tasarruf) orta.append(el('span', 'kalan', `Ayda yaklaşık ${tamPara(o.tasarruf)} kalır`));
+    b.append(simge, orta, ikon('sag'));
+    b.onclick = () => ['artis', 'zam', 'abonelik', 'taksit'].includes(o.tur) ? ayrintiAc(o.k, s.ay) : ayrintiAc(o.k, null, true);
+    return b;
+  }));
+  if (!s.liste.length) $('oneriListe').append(el('p', 'hesap', s.n > 1 ? 'Belirgin bir fazlalık bulunamadı.' : 'Öneri için birkaç ayın ekstresini ekle.'));
+}
 
 function ayrintiCiz() {
   const { hepsi, a, ortAylar, bas, son } = durum, { k, m } = ayrinti;
