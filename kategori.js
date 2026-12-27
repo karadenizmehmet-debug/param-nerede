@@ -15,7 +15,7 @@ const KURALLAR = [
   ['sigorta', /sigorta|emeklilik|kasko|\baxa\b|allianz/],
   ['market', /migros|\bbim\b|\ba ?101\b|\bsok\b|carrefour|\bfile\b|market|macro|metro gross|gross|getir|bakkal|kasap|manav|sarkuteri|kuruyemis|tarim kredi|\bmjet\b|\b5m\b/],
   ['saglik', /eczane|hastane|\btip\b|medikal|medical|dis klinik|\bdis\b|optik|klinik|saglik|laborat/],
-  ['ulasim', /petrol|\bopet\b|shell|\bbp\b|aytemiz|lukoil|akarya?kt|akaryakit|\btotal\b|\bpo\b|otopark|\bhgs\b|\bogs\b|taksi|\buber\b|bitaksi|martı|marti|tcdd|otobus|turizm|pegasus|thy|turk hava|ajet|oto yikama|lastik|servis|muayene|tuvturk/],
+  ['ulasim', /petrol|\bopet\b|shell|\bbp\b|aytemiz|lukoil|akarya?kt|akaryakit|\btotal\b|\bpo\b|otopark|\bhgs\b|\bogs\b|taksi(?!t)|\buber\b|bitaksi|martı|marti|tcdd|otobus|turizm|pegasus|thy|turk hava|ajet|oto yikama|lastik|servis|muayene|tuvturk/],
   ['market', /\bgida\b/],
   ['egitim', /kitap|kitabe|kirtasiye|krtasiye|\bd ?& ?r\b|idefix|okul|kurs|udemy|egitim|yayin/],
   ['cocuk', /toys|toyz|oyuncak|\bbebe|bebek|ebebek|joker|cocuk/],

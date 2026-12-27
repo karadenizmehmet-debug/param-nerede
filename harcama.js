@@ -6,6 +6,7 @@ import { DONEMLER, aralik, donemAdi, kaydir, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
 import { esle } from './iade.js';
+import { EN_COK_AY, donemAyi, eldenAylar, odemeGunu, tutarOku } from './elden.js';
 import { sadele } from './maske.js';
 
 const para = k => (k / 100).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
@@ -164,11 +165,18 @@ for (const [id, deger] of [['gorToplam', false], ['gorOrtalama', true]]) {
 const aylar = () => [...new Set(v.veri.ekstreler.map(e => e.tarih.slice(0, 7)))].sort();
 const yeniden = (x, y) => x.tarih < y.tarih ? 1 : x.tarih > y.tarih ? -1 : 0;
 
+const bugun = () => new Date().toLocaleDateString('sv-SE'); // yerel YYYY-MM-DD
+const kesimler = () => v.veri.ekstreler.map(e => e.tarih);
+
 export function ciz() {
   $('bozuk').hidden = !v.bozuk;
   $('yalnizApk').hidden = !!APK;
   $('yedekKutu').hidden = !APK;
-  const a = aylar();
+  const tam = aylar(); // ekstresi yüklü aylar
+  const elden = eldenAylar(v.veri.elden, kesimler(), bugun());
+  const a = [...new Set([...tam, ...elden.map(e => e.tarih)])].sort();
+  $('eldenKutu').hidden = !APK;
+  eldenCiz();
   $('katKutu').hidden = !APK;
   kategorilerCiz();
   $('bosKayit').hidden = !APK || a.length > 0;
@@ -181,7 +189,7 @@ export function ciz() {
     : 'Henüz alınmadı. Telefon şarjda, Wi-Fi’da ve kullanılmıyorken kendiliğinden alınır.';
   $('yedekDurum').textContent = v.veri.sonYedek ? `Son dosya: ${gun(v.veri.sonYedek)}` : 'Henüz dosya alınmadı.';
   if (!a.length) return;
-  if (!a.includes(ay)) ay = a.at(-1);
+  if (!a.includes(ay)) ay = tam.at(-1) ?? a.at(-1);
 
   for (const b of $('donemler').children) {
     b.classList.toggle('secili', b.dataset.donem === donem);
@@ -194,19 +202,24 @@ export function ciz() {
     $(id).onclick = () => { ay = hedef; ciz(); };
   }
   const [bas, son] = aralik(ay, donem);
-  $('ayAd').textContent = donem === 'tum' ? 'Tüm zamanlar' : donemAdi(v.veri.ekstreler.map(e => e.tarih), bas, son);
+  $('ayAd').textContent = donem === 'tum' ? 'Tüm zamanlar' : 
+    tam.length ? donemAdi(kesimler(), bas, son) : bas === son ? ayAdi(bas) : `${ayAdi(bas)} – ${ayAdi(son)}`;
 
   // Birden çok banka varsa satırda banka adı görünür.
   const cokBanka = new Set(v.veri.ekstreler.map(e => e.banka)).size > 1;
-  const hepsi = esle(v.veri.ekstreler);
+  const hepsi = esle(v.veri.ekstreler); // kart ekstreleri; elden olanlar aşağıda eklenir
   if (!cokBanka) hepsi.forEach(e => e.islemler.forEach(i => { i.banka = ''; }));
+  const kartlar = [...hepsi];
+  hepsi.push(...elden);
   const ekstreler = hepsi.filter(e => e.tarih.slice(0, 7) >= bas && e.tarih.slice(0, 7) <= son);
-  const islemler = ekstreler.flatMap(e => e.islemler);
+  // Ortalama yalnız ekstresi yüklü aylardan hesaplanır: bitmemiş ay ortalamayı düşürmesin. Hiç ekstre yoksa hepsi sayılır.
+  const ortAylar = tam.length ? tam : a;
+  const ort = donem !== '1' && ortalamaMi && ortAylar.some(x => x >= bas && x <= son);
+  const ortIcinde = e => ortAylar.includes(e.tarih.slice(0, 7));
+  const islemler = ekstreler.filter(e => !ort || ortIcinde(e)).flatMap(e => e.islemler);
   const harcamalar = islemler.filter(i => i.net > 0);
   const toplam = netTopla(harcamalar);
-  const dolu = a.filter(x => x >= bas && x <= son).length;
-  // Ortalama yalnız ekstresi kayıtlı aylara bölünür; boş aylar ortalamayı düşürmesin.
-  const ort = donem !== '1' && ortalamaMi;
+  const dolu = (ort ? ortAylar : a).filter(x => x >= bas && x <= son).length;
   for (const [id, deger] of [['gorToplam', false], ['gorOrtalama', true]]) {
     $(id).disabled = donem === '1';
     $(id).classList.toggle('secili', ort === deger);
@@ -215,17 +228,18 @@ export function ciz() {
   $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / (ort ? dolu : 1))));
   $('ortalama').textContent = ort ? `Toplam ${para(toplam)}, ${dolu} aya bölündü`
     : (donem === '1' ? '' : `${dolu} ayın toplamı, `) + `${harcamalar.length} harcama`
-      + (donem === '1' ? ` (${bankaDurumu(ay)})` : '');
+      + (donem === '1' && bankaDurumu(ay) ? ` (${bankaDurumu(ay)})` : '');
   // Kıyas tek ayda ve ortalama görünümünde anlamlıdır; tek ay yüklüyse kıyaslanacak şey yoktur.
-  const genel = netTopla(hepsi.flatMap(e => e.islemler)) / a.length;
-  const kiyasla = a.length > 1 && donem !== 'tum' && (donem === '1' || ort);
+  const genel = netTopla(hepsi.filter(ortIcinde).flatMap(e => e.islemler)) / ortAylar.length;
+  const kiyasla = ortAylar.length > 1 && donem !== 'tum' && (donem === '1' ? ortAylar.includes(ay) : ort);
   const k = kiyasla && kiyas(toplam / (ort ? dolu : 1), genel);
   $('kiyas').className = k ? k.sinif : '';
   $('kiyas').replaceChildren(...(k ? [...(k.sinif ? [k.kisa[0]] : []), `${k.uzun.replace('Ortalamadan ', '').replace(/\.$/, '')}, ortalama ${tamPara(genel)}`]
-    : [donem === '1' ? 'Kıyas için başka ayların ekstresini de ekle' : `Tüm zamanların aylık ortalaması ${tamPara(genel)}`]));
-  yukluCiz(a);
-  ozetCiz(hepsi, islemler, dolu, ort, kiyasla ? a.length : 0);
-  $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
+    : [donem === '1' && !ortAylar.includes(ay) ? 'Bu dönemin ekstresi henüz yüklü değil' : donem === '1' ? 'Kıyas için başka ayların ekstresini de ekle' : `Tüm zamanların aylık ortalaması ${tamPara(genel)}`]));
+  $('yuklu').hidden = !tam.length;
+  if (tam.length) yukluCiz(tam);
+  ozetCiz(hepsi, islemler, dolu, ort, kiyasla ? ortAylar.length : 0, ortIcinde);
+  $('ayListe').replaceChildren(...ekstreler.filter(e => kartlar.includes(e)).reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
     const bilgi = el('span', 'orta');
     bilgi.append(el('b', '', `${e.banka}, ${gun(e.tarih)}`),
@@ -244,14 +258,89 @@ export function ciz() {
   }));
 }
 
-function kategorilerCiz() {
-  const dugme = (simge, etiket, is) => {
-    const b = el('button', 'simgeli');
-    b.append(ikon(simge));
-    b.setAttribute('aria-label', etiket);
-    b.onclick = is;
-    return b;
+function dugme(simge, etiket, is) {
+  const b = el('button', 'simgeli');
+  b.append(ikon(simge));
+  b.setAttribute('aria-label', etiket);
+  b.onclick = is;
+  return b;
+}
+
+// ---- elden harcamalar ----
+function eldenCiz() {
+  const g = bugun();
+  $('eldenListe').replaceChildren(...[...v.veri.elden].sort(yeniden).map(k => {
+    const s = el('div', 'islem'), orta = el('span', 'orta');
+    const odenen = Array.from({ length: k.adet }, (_, n) => odemeGunu(k.tarih, n)).filter(t => t <= g).length;
+    orta.append(el('b', '', k.ad), el('small', '', k.adet === 1 ? `${para(k.tutar)}, ${gun(k.tarih)}`
+      : `Ayda ${para(k.tutar)}, ${odenen}/${k.adet} ödendi` + (odenen < k.adet ? `, sıradaki ${gun(odemeGunu(k.tarih, odenen))}` : '')));
+    s.append(orta, dugme('kalem', `${k.ad} kaydını düzenle`, () => eldenSor(k)), dugme('sil', `${k.ad} kaydını sil`, () => {
+      if (!confirm(`${k.ad} silinsin mi?` + (k.adet > 1 ? ' Eklenen bütün aylardan kalkar.' : ''))) return;
+      if (!v.eldenSil(k.id)) bildir('Silinemedi');
+      ciz();
+    }));
+    return s;
+  }));
+}
+
+export function eldenSor(eski) {
+  const p = $('eldenPencere'), ad = $('eldenAd'), kat = $('eldenKat');
+  $('eldenBaslik').textContent = eski ? 'Harcamayı düzenle' : 'Elden harcama ekle';
+  ad.value = eski?.ad ?? '';
+  $('eldenTutar').value = eski ? (eski.tutar / 100).toLocaleString('tr-TR', { minimumFractionDigits: eski.tutar % 100 ? 2 : 0 }) : '';
+  $('eldenTarih').value = eski?.tarih ?? bugun();
+  $('eldenAy').value = eski && eski.adet > 1 ? eski.adet : 9;
+  $('eldenHata').textContent = '';
+  kat.replaceChildren(...Object.entries(KATEGORILER).map(([k, a]) => new Option(a, k)), ...v.veri.kategoriler.map(o => new Option(o.ad, o.id)));
+  let elle = false; // kategoriyi kullanıcı seçtiyse ada göre değiştirme
+  const katTahmin = () => { if (!elle) kat.value = katBul({ isyeri: ad.value }); };
+  katTahmin();
+  kat.onchange = () => { elle = true; };
+  let aylik = !!eski && eski.adet > 1;
+  const yenile = () => {
+    for (const [id, d] of [['eldenTek', false], ['eldenAylik', true]]) {
+      $(id).classList.toggle('secili', aylik === d);
+      $(id).setAttribute('aria-pressed', aylik === d);
+    }
+    $('eldenAyKutu').hidden = !aylik;
+    $('eldenTarihYazi').textContent = aylik ? 'İlk ödeme günü' : 'Tarih';
+    $('eldenTutarYazi').textContent = aylik ? 'Aylık tutar (TL)' : 'Tutar (TL)';
+    const t = tutarOku($('eldenTutar').value), n = Number($('eldenAy').value), g = $('eldenTarih').value;
+    $('eldenOzet').textContent = aylik && t && g && n >= 2 && n <= EN_COK_AY && Number.isInteger(n)
+      ? `Toplam ${para(t * n)}, son ödeme ${gun(odemeGunu(g, n - 1))}. Günü gelen ay kendiliğinden eklenir.` : '';
   };
+  $('eldenTek').onclick = () => { aylik = false; yenile(); };
+  $('eldenAylik').onclick = () => { aylik = true; yenile(); };
+  ad.oninput = katTahmin;
+  for (const id of ['eldenTutar', 'eldenTarih', 'eldenAy']) $(id).oninput = yenile;
+  $('eldenForm').oninput = () => { $('eldenHata').textContent = ''; };
+  $('eldenVazgec').onclick = () => p.close();
+  $('eldenForm').onsubmit = e => {
+    e.preventDefault();
+    const isim = ad.value.replace(/\s+/g, ' ').trim(), tutar = tutarOku($('eldenTutar').value), tarih = $('eldenTarih').value;
+    const adet = aylik ? Number($('eldenAy').value) : 1;
+    const hata = !isim ? 'Ne için olduğunu yaz.' : !tutar ? 'Tutarı rakamla yaz, örneğin 1.500 veya 1500,50.' : !/^20\d{2}-/.test(tarih) ? 'Tarih seç.'
+      : aylik && !(Number.isInteger(adet) && adet >= 2 && adet <= EN_COK_AY) ? `Ay sayısı 2 ile ${EN_COK_AY} arasında olmalı.` : '';
+    $('eldenHata').textContent = hata;
+    if (hata) return;
+    const kural = kat.value === katBul({ isyeri: isim }) ? {} : { [anahtar(isim)]: kat.value };
+    if (!v.eldenKaydet({ id: eski?.id, ad: isim, tutar, tarih, adet }, kural)) { $('eldenHata').textContent = 'Kaydedilemedi.'; return; }
+    p.close();
+    // Eklenen harcamanın göründüğü döneme git (ileri tarihliyse olduğu yerde kal).
+    if (tarih <= bugun()) {
+      const son = Array.from({ length: adet }, (_, n) => odemeGunu(tarih, n)).filter(t => t <= bugun()).at(-1);
+      ay = donemAyi(son, kesimler());
+      acik = kat.value;
+      bildir(`${isim} eklendi`);
+    } else bildir(`${isim} kaydedildi, ${gun(tarih)} günü eklenecek`);
+    ciz();
+  };
+  yenile();
+  p.showModal();
+}
+$('eldenYeni').onclick = () => eldenSor();
+
+function kategorilerCiz() {
   $('katListe').replaceChildren(...v.veri.kategoriler.map(k => {
     const s = el('div', 'islem');
     s.append(simgeYap(k.id), el('b', 'orta', k.ad),
@@ -328,7 +417,7 @@ const netTopla = l => l.reduce((t, i) => t + i.net, 0);
 
 // dolu: dönemde ekstresi olan ay sayısı; ort: tutarlar aylık ortalama gösterilsin mi
 // kiyasAy: 0 ise kıyas yok, değilse tüm zamanlardaki kayıtlı ay sayısı
-function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy) {
+function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy, ortIcinde) {
   const grupla = l => {
     const g = {};
     for (const i of l) if (i.net > 0) (g[katBul(i)] ||= []).push(i);
@@ -336,7 +425,8 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy) {
   };
   // Sıra bütün kayıtların toplamına göredir ve her dönemde aynıdır: ay değişince satırlar yer değiştirmez.
   const genel = Object.entries(grupla(hepsi.flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]).sort((x, y) => y[1] - x[1]);
-  const sira = genel.map(([k]) => k), genelTutar = Object.fromEntries(genel);
+  const sira = genel.map(([k]) => k), genelTutar = Object.fromEntries(
+    Object.entries(grupla(hepsi.filter(ortIcinde).flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]));
   const g = grupla(islemler);
   const satirlar = sira.map(k => [k, g[k] || [], netTopla(g[k] || [])]);
   const toplam = satirlar.reduce((s, [, , t]) => s + t, 0) || 1;
@@ -376,7 +466,7 @@ function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy) {
     const gosterilen = Math.round(tutar / (ort ? dolu : 1)), pay = `%${Math.round(tutar / toplam * 100)}`;
     let not = (ort ? 'ayda, ' : '') + pay, aciklama = donem === '1' ? '' : `Toplam ${para(tutar)}, ${dolu} aya bölününce ayda ${para(Math.round(tutar / dolu))}.`;
     if (kiyasAy) {
-      const ortalama = genelTutar[k] / kiyasAy, f = kiyas(gosterilen, ortalama);
+      const ortalama = (genelTutar[k] || 0) / kiyasAy, f = kiyas(gosterilen, ortalama);
       not = el('small', 'kiyas ' + f.sinif);
       not.append(...f.kisa);
       not.setAttribute('aria-label', f.uzun);
@@ -439,7 +529,7 @@ $('yedekDosya').onchange = async e => {
   if (!giris) return;
   bildir('Yedek açılıyor…');
   try { yeni = await v.yedekCoz(y, giris); } catch { return bildir(desenli ? 'Desen yanlış' : 'Şifre yanlış'); }
-  if (!confirm(`Yedekte ${yeni.ekstreler.length} ekstre var. Telefondaki kayıtların yerine geçsin mi?`)) return;
+  if (!confirm(`Yedekte ${yeni.ekstreler.length} ekstre, ${yeni.elden.length} elden harcama var. Telefondaki kayıtların yerine geçsin mi?`)) return;
   bildir(v.geriYukle(yeni) ? 'Yedek geri yüklendi' : 'Geri yüklenemedi');
   ciz();
 };

@@ -37,3 +37,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - v0.11: Tutar biçimi 1.234,56 ve 1,234.56 okunur. Aynı ekstre ikinci kez eklenmez (yeniden eklemek için önce silinir). "Yüklü ekstreler" ay x banka çizelgesidir. Tanınan ama okunamayan ekstre kullanıcıya bildirilir.
 - v0.12: Kıyas, tüm zamanların aylık ortalamasınadır (bakılan ay dahil, yalnız ekstresi olan aylar). 1 ay ve ortalama görünümünde gösterilir. Düşük yeşil aşağı ok, yüksek kırmızı yukarı ok.
 - v0.12.1: Dönem başlığı ay adı yerine ekstrenin kapsadığı günleri yazar. Gruplama yine ekstre ayına göredir (taksitlerin işlem tarihi eski olduğu için takvim ayına bölünmez).
+- v0.13: Elden harcama (`elden.js`, `veri.elden`): tek sefer veya her ay (2-60). Günü gelen ödemeler kendiliğinden sayılır; kesim gününden sonrakiler sonraki ekstre ayına yazılır. Ortalama ve kıyas yalnız ekstresi yüklü aylardan hesaplanır.

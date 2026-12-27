@@ -3,7 +3,7 @@ import { APK } from './ortak.js';
 
 // kategoriler: kullanıcının eklediği [{id:'o1', ad, renk}]
 // kurallar: kullanıcının kategori düzeltmeleri {iş yeri anahtarı: kategori}
-const BOS = () => ({ surum: 1, ekstreler: [], kurallar: {}, kategoriler: [], sonYedek: null });
+const BOS = () => ({ surum: 1, ekstreler: [], kurallar: {}, kategoriler: [], elden: [], sonYedek: null });
 export let veri = BOS();
 export let bozuk = false; // okunamayan kaydın üstüne yazma
 
@@ -12,7 +12,9 @@ function dogrula(v) {
       !v.ekstreler.every(e => typeof e.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.tarih) && Array.isArray(e.islemler) &&
         e.islemler.every(i => Number.isInteger(i.tutar) && typeof i.isyeri === 'string'))) throw new Error('geçersiz kayıt');
   return { ...v, kurallar: v.kurallar && typeof v.kurallar === 'object' ? v.kurallar : {},
-    kategoriler: (Array.isArray(v.kategoriler) ? v.kategoriler : []).filter(k => /^o\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.renk)) };
+    kategoriler: (Array.isArray(v.kategoriler) ? v.kategoriler : []).filter(k => /^o\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.renk)),
+    elden: (Array.isArray(v.elden) ? v.elden : []).filter(k => /^e\d+$/.test(k?.id) && typeof k.ad === 'string' && Number.isInteger(k.tutar) && k.tutar > 0
+      && /^\d{4}-\d{2}-\d{2}$/.test(k.tarih) && Number.isInteger(k.adet) && k.adet >= 1 && k.adet <= 60) };
 }
 
 export function yukle() {
@@ -42,6 +44,14 @@ export const ekstreKaydet = e => !kayitliMi(e) && kaydet({
 });
 export const ekstreSil = id => kaydet({ ...veri, ekstreler: veri.ekstreler.filter(e => e.id !== id) });
 export const kuralKaydet = (anahtar, kategori) => kaydet({ ...veri, kurallar: { ...veri.kurallar, [anahtar]: kategori } });
+// ---- elden harcamalar (elden.js) ----
+// id yoksa yeni kayıt. kural: {anahtar: kategori} birlikte yazılır.
+export function eldenKaydet({ id, ...k }, kural) {
+  const yeniId = id ?? 'e' + (1 + Math.max(0, ...veri.elden.map(x => Number(x.id.slice(1)))));
+  return kaydet({ ...veri, elden: [...veri.elden.filter(x => x.id !== yeniId), { id: yeniId, ...k }], kurallar: { ...veri.kurallar, ...kural } });
+}
+export const eldenSil = id => kaydet({ ...veri, elden: veri.elden.filter(k => k.id !== id) });
+
 // ---- kullanıcının kategorileri ----
 export const RENK_SAYISI = 8;
 // isyeri verilirse o iş yeri aynı anda yeni kategoriye bağlanır.

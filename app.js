@@ -3,10 +3,10 @@ import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
 import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
-import { kayitliMi, onizle } from './harcama.js';
+import { eldenSor, kayitliMi, onizle } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.12.1';
+const APP_VERSION = '0.13.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -312,7 +312,12 @@ async function ac(dosya) {
   goster(ekstre ? 'secim' : 'maske');
 }
 goster(APK ? 'harcama' : 'maske');
-$('dosya').onchange = e => { ac(e.target.files[0]); e.target.value = ''; };
+// Tarayıcı sürümünde kayıt olmadığı için yalnız dosya seçilir.
+$('ekle').onclick = () => $('eklePencere').showModal();
+$('ekleElden').hidden = !APK;
+$('ekleVazgec').onclick = () => $('eklePencere').close();
+$('ekleElden').onclick = () => { $('eklePencere').close(); goster('harcama'); eldenSor(); };
+$('dosya').onchange = e => { $('eklePencere').close(); ac(e.target.files[0]); e.target.value = ''; };
 
 // ---- çıktı ----
 const blobAl = c => new Promise((ok, hata) => c.toBlob(b => b ? ok(b) : hata(new Error('jpeg')), 'image/jpeg', 0.9));

@@ -1,6 +1,6 @@
-const CACHE = 'param-nerede-v0.12.1';
+const CACHE = 'param-nerede-v0.13.0';
 const GELEN = 'param-nerede-gelen';
-const DOSYALAR = ['./', './index.html', './style.css', './app.js', './maske.js', './pdf-yaz.js', './ortak.js', './ekstre.js', './veri.js', './harcama.js', './kategori.js', './donem.js', './ikon.js', './desen.js', './iade.js', './manifest.json',
+const DOSYALAR = ['./', './index.html', './style.css', './app.js', './maske.js', './pdf-yaz.js', './ortak.js', './ekstre.js', './veri.js', './harcama.js', './kategori.js', './donem.js', './ikon.js', './desen.js', './iade.js', './elden.js', './manifest.json',
   './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs', './icons/icon-192.png',
   ...['text', 'display'].flatMap(a => ['latin', 'latin-ext'].map(b => `./vendor/yazi/red-hat-${a}-${b}-wght-normal.woff2`))];
 

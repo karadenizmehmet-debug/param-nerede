@@ -127,18 +127,18 @@ details[open] > summary .ikon:last-child { transform:rotate(180deg); }
 #aylik details { margin-top:12px; }
 .ic { display:grid; gap:8px; padding:2px 14px 14px; }
 .ic label { font-weight:500; margin-top:6px; }
-input[type=text], textarea { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
+input:is([type=text],[type=date],[type=number]), textarea, #eldenKat { width:100%; min-height:48px; padding:10px 12px; border:1.5px solid var(--cizgi); border-radius:10px; font:inherit; background:var(--zemin); color:var(--yazi); }
 
 #gorunum { margin-top:14px; }
-#katListe { border-top:1px solid var(--cizgi); }
-#katListe:empty { display:none; }
-#katListe .islem { padding-right:4px; }
-#katListe .simgeli { margin-left:-10px; color:var(--soluk); }
-#katListe + .ic { padding-top:10px; }
+#katListe, #eldenListe { border-top:1px solid var(--cizgi); }
+#katListe:empty, #eldenListe:empty { display:none; }
+#katListe .islem, #eldenListe .islem { padding-right:4px; }
+#katListe .simgeli, #eldenListe .simgeli { margin-left:-10px; color:var(--soluk); }
+#katListe + .ic, #eldenListe + .ic { padding-top:10px; }
 dialog { width:min(360px,calc(100vw - 32px)); padding:20px; border:0; border-radius:18px; background:var(--yuzey); color:var(--yazi); }
 dialog::backdrop { background:rgb(6 16 14 / .55); }
 dialog form { display:grid; gap:8px; }
-dialog form > div { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+dialog form > div:not(.bolmeli) { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 dialog label { margin-top:6px; font-weight:500; }
 #desenPencere h2 + p { margin-top:4px; color:var(--soluk); }
 #desenAlan { display:block; width:min(280px,100%); margin:12px auto; touch-action:none; }
@@ -147,7 +147,7 @@ dialog label { margin-top:6px; font-weight:500; }
 #desenCizgi { fill:none; stroke:var(--ana); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
 #desenVazgec { width:100%; }
 .ic h3 { margin:10px 0 0; font-size:1rem; font-weight:600; }
-#adHata { min-height:1.4em; font-size:.88rem; color:var(--uyari); }
+.hata { min-height:1.4em; font-size:.88rem; color:var(--uyari); }
 
 /* bildirimler */
 .uyari, .tamam { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; overflow-wrap:anywhere; background:var(--uyariZemin); color:var(--uyari); }
@@ -186,8 +186,14 @@ nav > * { position:relative; flex:1; max-width:210px; min-height:68px; padding:8
 nav .secili { color:var(--ana); font-weight:700; }
 .ekle { color:var(--yazi); }
 .ekle span { display:grid; place-items:center; width:56px; height:34px; border-radius:17px; background:var(--ana); color:var(--anaYazi); }
-.ekle input { position:absolute; inset:0; width:100%; opacity:0; font-size:0; cursor:pointer; }
-.ekle:focus-within { outline:3px solid var(--ana); outline-offset:-3px; }
+#eklePencere[open] { display:grid; gap:10px; }
+#eklePencere .secenek { position:relative; display:flex; align-items:center; margin:0; background:var(--zemin); cursor:pointer; }
+#dosya { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:0; cursor:pointer; }
+.secenek:focus-within { outline:3px solid var(--ana); outline-offset:2px; }
+#eldenPencere { max-height:calc(100dvh - 24px); overflow:auto; }
+#eldenPencere form > div:first-of-type { margin-top:6px; }
+#eldenAyKutu { display:grid; gap:8px; }
+#eldenOzet { min-height:2.8em; }
 
 footer { padding:20px 16px 24px; text-align:center; font-size:.85rem; color:var(--soluk); }
 footer a { display:inline-block; padding:12px; color:var(--ana); }

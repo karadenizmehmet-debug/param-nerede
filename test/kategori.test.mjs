@@ -5,7 +5,7 @@ import { anahtar, kategori } from '../kategori.js';
 test('hazır kurallar', () => {
   const b = { 'MİGROS 1234 AKŞEHİR': 'market', 'ŞOK-55': 'market', 'A101 MAGAZA': 'market', 'TRENDYOL.COM': 'alisveris', 'TRENDYOL YEMEK': 'yemek',
     'TRENDYOL PLUS': 'abonelik', 'IYZICO/AmazonPrimeTR': 'abonelik', 'IYZICO/ORNEK KITAP': 'egitim', 'SHELL ORNEK': 'ulasim', 'ORNEK ECZANESI': 'saglik',
-    'ORNEK ELEKTRIK': 'fatura', 'ORNEK SIGORTA': 'sigorta', 'XYZ LTD': 'diger' };
+    'ORNEK ELEKTRIK': 'fatura', 'ORNEK SIGORTA': 'sigorta', 'XYZ LTD': 'diger', 'Okul taksiti': 'egitim', 'İngilizce kursu': 'egitim', 'ORNEK TAKSI': 'ulasim' };
   for (const [ad, k] of Object.entries(b)) assert.equal(kategori(ad), k, ad);
 });
 test('düzeltme öncelikli ve numaradan bağımsız', () => {

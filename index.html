@@ -69,6 +69,14 @@
       </details>
       <details class="yuzey"><summary><i data-ikon="belge"></i>Ekstreler ve tüm satırlar<i data-ikon="asagi"></i></summary><div id="ayListe"></div></details>
     </div>
+    <details id="eldenKutu" class="yuzey">
+      <summary><i data-ikon="elden"></i>Elden harcamalar<i data-ikon="asagi"></i></summary>
+      <div id="eldenListe"></div>
+      <div class="ic">
+        <p class="ipucu">Kartla ödemediğin okul taksiti, kurs ve nakit harcamalar.</p>
+        <button id="eldenYeni"><i data-ikon="arti"></i>Elden harcama ekle</button>
+      </div>
+    </details>
     <details id="katKutu" class="yuzey">
       <summary><i data-ikon="etiketler"></i>Kategorilerim<i data-ikon="asagi"></i></summary>
       <div id="katListe"></div>
@@ -124,15 +132,39 @@
 <footer><a id="guncelle">Son APK sürümünü indir</a><p>© Mehmet Karadeniz, 2026-2027</p></footer>
 <nav aria-label="Ana menü">
   <button id="sekmeHarcama"><i data-ikon="cuzdan"></i>Harcamalar</button>
-  <label class="ekle"><span><i data-ikon="arti"></i></span>Ekstre ekle<input id="dosya" type="file" accept="application/pdf,image/*"></label>
+  <button id="ekle" class="ekle"><span><i data-ikon="arti"></i></span>Ekle</button>
   <button id="sekmeMaske"><i data-ikon="gizle"></i>Maskele</button>
 </nav>
+<dialog id="eklePencere" aria-labelledby="ekleBaslik">
+  <h2 id="ekleBaslik">Ne ekleyeceksin?</h2>
+  <label class="secenek"><i data-ikon="belge"></i><span class="orta"><b>Ekstre</b><small>Bankanın PDF’ini seç.</small></span><input id="dosya" type="file" accept="application/pdf,image/*"></label>
+  <button id="ekleElden" class="secenek"><i data-ikon="elden"></i><span class="orta"><b>Elden harcama</b><small>Okul taksiti, kurs, nakit alışveriş.</small></span></button>
+  <button id="ekleVazgec" class="ikinci">Vazgeç</button>
+</dialog>
+<dialog id="eldenPencere" aria-labelledby="eldenBaslik">
+  <form id="eldenForm" novalidate>
+    <h2 id="eldenBaslik"></h2>
+    <label for="eldenAd">Ne için?</label>
+    <input id="eldenAd" type="text" maxlength="40" autocomplete="off" placeholder="Okul taksiti">
+    <div class="bolmeli" role="group" aria-label="Tekrar"><button type="button" id="eldenTek">Tek sefer</button><button type="button" id="eldenAylik">Her ay</button></div>
+    <label for="eldenTutar" id="eldenTutarYazi"></label>
+    <input id="eldenTutar" type="text" inputmode="decimal" autocomplete="off" placeholder="1.500">
+    <label for="eldenTarih" id="eldenTarihYazi"></label>
+    <input id="eldenTarih" type="date">
+    <p id="eldenAyKutu"><label for="eldenAy">Kaç ay sürecek?</label><input id="eldenAy" type="number" inputmode="numeric" min="2" max="60"></p>
+    <label for="eldenKat">Kategori</label>
+    <select id="eldenKat"></select>
+    <p id="eldenOzet" class="ipucu"></p>
+    <p id="eldenHata" class="hata" role="alert"></p>
+    <div><button type="button" id="eldenVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
+  </form>
+</dialog>
 <dialog id="adPencere" aria-labelledby="adBaslik">
   <form id="adForm">
     <h2 id="adBaslik"></h2>
     <label for="adGir">Kategori adı</label>
     <input id="adGir" type="text" maxlength="24" autocomplete="off" aria-describedby="adHata">
-    <p id="adHata" role="alert"></p>
+    <p id="adHata" class="hata" role="alert"></p>
     <div><button type="button" id="adVazgec" class="ikinci">Vazgeç</button><button>Kaydet</button></div>
   </form>
 </dialog>
