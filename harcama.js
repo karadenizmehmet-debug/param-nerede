@@ -2,7 +2,7 @@
 import { $, APK, base64, bildir } from './ortak.js';
 import * as v from './veri.js';
 import { KATEGORILER, anahtar, kategori } from './kategori.js';
-import { DONEMLER, aralik, kaydir, komsu } from './donem.js';
+import { DONEMLER, aralik, donemAdi, kaydir, komsu } from './donem.js';
 import { ikon } from './ikon.js';
 import { desenSor } from './desen.js';
 import { esle } from './iade.js';
@@ -194,7 +194,7 @@ export function ciz() {
     $(id).onclick = () => { ay = hedef; ciz(); };
   }
   const [bas, son] = aralik(ay, donem);
-  $('ayAd').textContent = donem === 'tum' ? 'Tüm zamanlar' : bas === son ? ayAdi(ay) : `${ayAdi(bas)} – ${ayAdi(son)}`;
+  $('ayAd').textContent = donem === 'tum' ? 'Tüm zamanlar' : donemAdi(v.veri.ekstreler.map(e => e.tarih), bas, son);
 
   // Birden çok banka varsa satırda banka adı görünür.
   const cokBanka = new Set(v.veri.ekstreler.map(e => e.banka)).size > 1;
@@ -312,14 +312,14 @@ function yukluCiz(a) {
     tr.append(th, ...bankalar.map(b => {
       const l = v.veri.ekstreler.filter(e => e.banka === b && e.tarih.startsWith(m));
       const td = el('td', l.length ? 'var' : 'yok');
-      if (l.length) td.append(ikon('tamam'), l.length > 1 ? `${l.length} ekstre` : 'Yüklü');
+      if (l.length) td.append(ikon('tamam'), l.length > 1 ? `${l.length} ekstre` : kisaGun(l[0].tarih, m.slice(0, 4)));
       else { eksik++; td.textContent = 'Eksik'; }
       return td;
     }));
     return tr;
   });
   const bas = el('tr');
-  bas.append(...['Ay', ...bankalar].map(b => Object.assign(el('th', '', b), { scope: 'col' })));
+  bas.append(...['Ekstre ayı', ...bankalar].map(b => Object.assign(el('th', '', b), { scope: 'col' })));
   $('yukluTablo').replaceChildren(bas, ...govde);
   $('yukluOzet').textContent = eksik ? `${eksik} eksik` : 'Tamam';
 }

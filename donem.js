@@ -23,3 +23,13 @@ export function komsu(aylar, ay, donem, yon) {
   const uc = hedef < enSon ? hedef : enSon;
   return uc > sonraki ? uc : sonraki;
 }
+
+// Ekstreler ay ortasında kesilir; ay adı yerine kapsanan günler yazılır: "15 Kas – 15 Ara 2026".
+// Önceki ekstre yüklü değilse başlangıç, kesim gününün bir ay öncesi sayılır.
+export function donemAdi(tarihler, bas, son) {
+  const sonGun = m => tarihler.filter(t => t.startsWith(m)).sort().at(-1);
+  const bitis = sonGun(son), once = kaydir(bas, -1);
+  const baslangic = sonGun(once) ?? `${once}-${String(Math.min(28, Number(bitis.slice(8)))).padStart(2, '0')}`;
+  const yaz = (t, yil) => new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', ...(yil && { year: 'numeric' }) });
+  return `${yaz(baslangic, baslangic.slice(0, 4) !== bitis.slice(0, 4))} – ${yaz(bitis, true)}`;
+}
