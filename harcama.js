@@ -661,19 +661,38 @@ function ayrintiCiz() {
   // En çok harcanan yerler (tüm zamanlar)
   const yerler = new Map();
   for (const i of butun) {
-    const g = isyeriGrubu(i.isyeri), y = yerler.get(g.anahtar) ?? { ad: g.ad ?? i.isyeri, tutar: 0, adet: 0 };
+    const g = isyeriGrubu(i.isyeri), y = yerler.get(g.anahtar) ?? { k: g.anahtar, ad: g.ad ?? i.isyeri, tutar: 0, liste: [] };
     y.tutar += i.net;
-    y.adet++;
+    y.liste.push(i);
     yerler.set(g.anahtar, y);
   }
   const ilk = [...yerler.values()].sort((x, y) => y.tutar - x.tutar).slice(0, 5);
+  const yerGoster = [];
   $('yerler').className = 'yuzey ' + $('grafik').className;
   $('yerler').replaceChildren(...ilk.map(y => {
-    const e = el('div', 'yer'), c = el('span', 'cizgi');
+    const grup = el('div', 'yerGrup'), e = el('button', 'yer'), c = el('span', 'cizgi');
     c.append(el('i'));
     c.firstChild.style.width = y.tutar / ilk[0].tutar * 100 + '%';
-    e.append(el('b', '', y.ad), el('span', 'tutar', tamPara(y.tutar)), c, el('small', '', `${y.adet} harcama`));
-    return e;
+    e.append(el('b', '', y.ad), el('span', 'tutar', tamPara(y.tutar)), c, el('small', '', `${y.liste.length} harcama`), ikon('asagi'));
+    const odemeler = el('div', 'odemeler');
+    odemeler.append(...[...y.liste].sort(yeniden).map(i => {
+      const s = el('div'), sol = el('span');
+      const not = [i.banka, i.isyeri !== y.ad && i.isyeri, i.taksit && `${i.taksit[0]}/${i.taksit[1]} taksit`, i.iadeTutar && `${para(i.iadeTutar)} iade edildi`];
+      sol.append(el('b', '', gun(i.tarih)), el('small', '', not.filter(Boolean).join(', ')));
+      s.append(sol, el('span', 'tutar', para(i.net)));
+      return s;
+    }));
+    const goster = () => {
+      const ac = ayrinti.yer === y.k;
+      grup.classList.toggle('acik', ac);
+      odemeler.hidden = !ac;
+      e.setAttribute('aria-expanded', ac);
+    };
+    e.onclick = () => { ayrinti.yer = ayrinti.yer === y.k ? null : y.k; yerGoster.forEach(f => f()); };
+    yerGoster.push(goster);
+    goster();
+    grup.append(e, odemeler);
+    return grup;
   }));
 
   $('ayrintiListeAd').textContent = tumu ? 'Bu dönemin en büyükleri' : 'Bu dönemin harcamaları';
