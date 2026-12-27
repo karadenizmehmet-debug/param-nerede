@@ -23,3 +23,12 @@ test('zincir şubeleri birleşir, benzer adlar birleşmez', () => {
   assert.notEqual(g('SOKAK LEZZETI'), g('SOK 10001'));
   assert.notEqual(g('TRENDYOL YEMEK'), g('TRENDYOL.COM'));
 });
+test('noktalama farkı aynı iş yeridir, eski düzeltmeler geçerli kalır', () => {
+  const g = s => isyeriGrubu(s).anahtar;
+  assert.equal(g('GOOGLE *Claude by Anth'), g('Google Claude by Anth'));
+  assert.equal(g('ORNEK *Dergi'), g('Ornek Dergi'));
+  assert.notEqual(g('ORNEK *Dergi'), g('ORNEK *Depo'));
+  assert.equal(kategori('Ornek Dergi', { 'ornek *dergi': 'egitim' }), 'egitim');
+  assert.equal(kategori('ORNEK *Dergi', { 'ornek *dergi': 'egitim', 'ornek dergi': 'ev' }), 'ev');
+  assert.equal(kategori('9900-1000-ORNEK SUBE', { sube: 'ev' }), 'ev');
+});

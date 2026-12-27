@@ -45,3 +45,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - v0.15.4: VakıfBank taksitin son ayında "Son Taksit" yazar; bu satırlar da okunur.
 - v0.16: "En çok harcanan yerler"de iş yerine dokununca o yerdeki bütün ödemeler (tüm zamanlar, yeniden eskiye) açılır.
 - v0.17: Ayrıntı ekranında iş yeri ve harcama listeleri birleşti: iş yerine göre, seçili döneme (veya "Tüm zamanlar"a) ait; kategori açılan satırdan değişir. Sıralama (Varsayılan, Yüksekten düşüğe, Alfabetik) iki ekranda ortak ve hatırlanır (`pn_sira`). Varsayılan: kategorilerde sabit sıra, iş yerlerinde en yeni önce.
+- v0.17.1: İş yeri anahtarında noktalama ayraç sayılır ("X *Y" = "X Y"); eski biçimde kayıtlı kategori düzeltmeleri okunmaya devam eder.

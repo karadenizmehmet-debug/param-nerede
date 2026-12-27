@@ -26,17 +26,20 @@ const KURALLAR = [
   ['banka', /faiz|ucret|vergi|kkdf|bsmv|aidat|nakit avans|komisyon|\bgib\b|belediye|noter|\bmtv\b|ceza/]
 ];
 
-// Şube/işlem numaraları değişse de aynı iş yeri sayılsın.
-export function anahtar(isyeri) {
+// Şube/işlem numaraları ve noktalama ("X *Y" / "X Y") değişse de aynı iş yeri sayılsın.
+export const anahtar = isyeri => sozler(isyeri, /[^\p{L}\p{N}]+/u);
+const eskiAnahtar = isyeri => sozler(isyeri, /\s+/); // v0.17 ve öncesinde kaydedilen düzeltmeler
+function sozler(isyeri, ayrac) {
   const s = sadele(isyeri).trim();
-  return s.split(/\s+/).filter(k => !/\d/.test(k)).join(' ') || s;
+  return s.split(ayrac).filter(k => k && !/\d/.test(k)).join(' ') || s;
 }
 
 // ozel: kullanıcının eklediği kategoriler [{id, ad, renk}]
 export function kategori(isyeri, duzeltmeler = {}, ozel = []) {
-  const a = anahtar(isyeri);
-  if (Object.hasOwn(duzeltmeler, a)) {
-    const k = duzeltmeler[a];
+  const a = anahtar(isyeri), eski = eskiAnahtar(isyeri);
+  const kural = [a, eski].find(x => Object.hasOwn(duzeltmeler, x)) ?? Object.keys(duzeltmeler).findLast(x => anahtar(x) === a);
+  if (kural !== undefined) {
+    const k = duzeltmeler[kural];
     if (Object.hasOwn(KATEGORILER, k) || ozel.some(o => o.id === k)) return k;
   }
   const s = sadele(isyeri);
@@ -48,7 +51,8 @@ export function kategori(isyeri, duzeltmeler = {}, ozel = []) {
 const ZINCIRLER = [
   ['BİM', /^bim\b/], ['A101', /\ba ?101\b/], ['ŞOK', /^sok\b/], ['Migros', /migros|\bmjet\b|\b5m\b/], ['CarrefourSA', /carrefour/],
   ['Trendyol Yemek', /trendyol.*yemek/], ['Trendyol Plus', /trendyol plus/], ['Trendyol', /trendyol/], ['Hepsiburada', /hepsibu|hepsipay/], ['Getir', /^getir\b/],
-  ['Pegasus', /pegasus|flypgs/], ['Türk Hava Yolları', /turk hava yol|\bthy\b/], ['AJet', /\bajet\b/]
+  ['Pegasus', /pegasus|flypgs/], ['Türk Hava Yolları', /turk hava yol|\bthy\b/], ['AJet', /\bajet\b/],
+  ['Claude', /\bclaude\b/], ['ChatGPT', /chatgpt/], ['YouTube', /youtube/]
 ];
 export function isyeriGrubu(isyeri) {
   const s = sadele(isyeri).trim(), z = ZINCIRLER.find(([, re]) => re.test(s));
