@@ -6,13 +6,13 @@
 :root {
   color-scheme:light;
   --zemin:#eef2f0; --yuzey:#fff; --basili:#e3e9e6; --secili:#fff; --yazi:#13231f; --soluk:#566862; --cizgi:#d7dfdb;
-  --ana:#0b6353; --anaYazi:#fff; --uyari:#8a4b00; --uyariZemin:#fdecd2; --iyi:#0b6353; --iyiZemin:#d8eee6;
+  --ana:#0b6353; --anaYazi:#fff; --uyari:#8a4b00; --uyariZemin:#fdecd2; --iyi:#0b6353; --kotu:#b3261e; --iyiZemin:#d8eee6;
   --rakam:'RH display',system-ui,sans-serif;
 }
 [data-theme="dark"] {
   color-scheme:dark;
   --zemin:#101a18; --yuzey:#1a2724; --basili:#24332f; --secili:#3d544d; --yazi:#e7efec; --soluk:#9db1aa; --cizgi:#2c3c38;
-  --ana:#62ccb5; --anaYazi:#06231d; --uyari:#ffc98a; --uyariZemin:#3a2a14; --iyi:#8fdcc9; --iyiZemin:#17362f;
+  --ana:#62ccb5; --anaYazi:#06231d; --uyari:#ffc98a; --uyariZemin:#3a2a14; --iyi:#8fdcc9; --kotu:#ffaea4; --iyiZemin:#17362f;
 }
 /* Kategori renkleri: banknot tonları. Şeritte ve listede aynı. */
 .k-market{--k:#2b8453} .k-yemek{--k:#cf5f22} .k-fatura{--k:#2f6fb7} .k-abonelik{--k:#7a5bb5} .k-alisveris{--k:#b0740a}
@@ -58,6 +58,12 @@ button:disabled { opacity:.35; }
 .ay h2 { flex:1; font-size:1.05rem; font-weight:600; color:var(--soluk); }
 #ayToplam { font:800 clamp(2.3rem,12vw,3.1rem)/1.05 var(--rakam); letter-spacing:-.025em; }
 #ayToplam small { font-size:.5em; font-weight:700; letter-spacing:0; }
+#kiyas { margin-top:6px; min-height:1.4em; font-weight:500; font-size:.92rem; color:var(--soluk); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#kiyas .ikon { width:18px; height:18px; margin-right:3px; vertical-align:-3px; stroke-width:2.6; }
+#kiyas.dusuk, .kiyas.dusuk { color:var(--iyi); }
+#kiyas.yuksek, .kiyas.yuksek { color:var(--kotu); }
+.kiyas { display:flex; align-items:center; gap:2px; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.kiyas .ikon { width:14px; height:14px; stroke-width:3; }
 #ortalama { margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ay h2 { white-space:nowrap; }
 
@@ -86,7 +92,7 @@ button:disabled { opacity:.35; }
 @keyframes ac { from { opacity:0; transform:translateY(-6px); } }
 #iadeOzet { margin-top:12px; }
 .k-iade { --k:#2f7f6e; }
-.bosKat .orta, .bosKat .sagda, .bosKat .simge { opacity:.45; }
+.bosKat .orta, .bosKat .sagda .tutar, .bosKat .simge { opacity:.45; }
 #iadeOzet + .ipucu { margin:10px 0 14px; }
 
 .islem { display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 14px; }

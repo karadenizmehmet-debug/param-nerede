@@ -35,3 +35,4 @@ Yaklaşımlar: (1) yalnız resim: güvenli, okuyucu geliştirmeye yaramaz. (2) y
 - İade (v0.10): `iade.js` iadeyi aynı banka + iş yerindeki önceki alışverişle eşleştirir (kısmi iade ve taksit dahil), alışverişin netinden düşer. Eşleşmeyen iade toplamı değiştirmez. Bu yüzden aylık toplam ekstre borcundan farklı olabilir.
 - Yerleşim (v0.10): kategori sırası bütün kayıtlara göre sabittir; boş kategori soluk kalır, satır kaymaz.
 - v0.11: Tutar biçimi 1.234,56 ve 1,234.56 okunur. Aynı ekstre ikinci kez eklenmez (yeniden eklemek için önce silinir). "Yüklü ekstreler" ay x banka çizelgesidir. Tanınan ama okunamayan ekstre kullanıcıya bildirilir.
+- v0.12: Kıyas, tüm zamanların aylık ortalamasınadır (bakılan ay dahil, yalnız ekstresi olan aylar). 1 ay ve ortalama görünümünde gösterilir. Düşük yeşil aşağı ok, yüksek kırmızı yukarı ok.

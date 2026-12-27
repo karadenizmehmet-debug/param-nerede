@@ -215,9 +215,16 @@ export function ciz() {
   $('ayToplam').replaceChildren(...buyukPara(Math.round(toplam / (ort ? dolu : 1))));
   $('ortalama').textContent = ort ? `Toplam ${para(toplam)}, ${dolu} aya bölündü`
     : (donem === '1' ? '' : `${dolu} ayın toplamı, `) + `${harcamalar.length} harcama`
-      + (donem === '1' ? ` (${[...new Set(ekstreler.map(e => e.banka))].join(', ')})` : '');
+      + (donem === '1' ? ` (${bankaDurumu(ay)})` : '');
+  // Kıyas tek ayda ve ortalama görünümünde anlamlıdır; tek ay yüklüyse kıyaslanacak şey yoktur.
+  const genel = netTopla(hepsi.flatMap(e => e.islemler)) / a.length;
+  const kiyasla = a.length > 1 && donem !== 'tum' && (donem === '1' || ort);
+  const k = kiyasla && kiyas(toplam / (ort ? dolu : 1), genel);
+  $('kiyas').className = k ? k.sinif : '';
+  $('kiyas').replaceChildren(...(k ? [...(k.sinif ? [k.kisa[0]] : []), `${k.uzun.replace('Ortalamadan ', '').replace(/\.$/, '')}, ortalama ${tamPara(genel)}`]
+    : [donem === '1' ? 'Kıyas için başka ayların ekstresini de ekle' : `Tüm zamanların aylık ortalaması ${tamPara(genel)}`]));
   yukluCiz(a);
-  ozetCiz(hepsi, islemler, dolu, ort);
+  ozetCiz(hepsi, islemler, dolu, ort, kiyasla ? a.length : 0);
   $('ayListe').replaceChildren(...[...ekstreler].reverse().flatMap(e => {
     const baslik = el('div', 'ekstreBas');
     const bilgi = el('span', 'orta');
@@ -276,6 +283,22 @@ function simgeYap(k) {
   return s;
 }
 
+// "Enpara, VakıfBank" veya eksik varsa "Enpara, VakıfBank eksik": eksik ekstre ayı olduğundan ucuz gösterir.
+function bankaDurumu(m) {
+  const bankalar = [...new Set(v.veri.ekstreler.map(e => e.banka))].sort();
+  return bankalar.map(b => b + (v.veri.ekstreler.some(e => e.banka === b && e.tarih.startsWith(m)) ? '' : ' eksik')).join(', ');
+}
+
+// Ortalamayla kıyas: ok + fark. Düşük yeşil, yüksek kırmızı; %1'den küçük fark "ortalama" sayılır.
+const tamPara = k => Math.round(k / 100).toLocaleString('tr-TR') + ' TL';
+function kiyas(tutar, ortalama) {
+  const fark = tutar - ortalama;
+  if (Math.abs(fark) < Math.max(100, ortalama * 0.01)) return { sinif: '', kisa: ['Ortalama'], uzun: 'Ortalamayla aynı.' };
+  const az = fark < 0;
+  return { sinif: az ? 'dusuk' : 'yuksek', kisa: [ikon(az ? 'dusuk' : 'yuksek'), tamPara(Math.abs(fark))],
+    uzun: `Ortalamadan ${tamPara(Math.abs(fark))} ${az ? 'az' : 'fazla'}` };
+}
+
 // Ay x banka çizelgesi: hangi ayın hangi ekstresi yüklü, hangisi eksik.
 function yukluCiz(a) {
   const bankalar = [...new Set(v.veri.ekstreler.map(e => e.banka))].sort();
@@ -304,14 +327,16 @@ function yukluCiz(a) {
 const netTopla = l => l.reduce((t, i) => t + i.net, 0);
 
 // dolu: dönemde ekstresi olan ay sayısı; ort: tutarlar aylık ortalama gösterilsin mi
-function ozetCiz(hepsi, islemler, dolu, ort) {
+// kiyasAy: 0 ise kıyas yok, değilse tüm zamanlardaki kayıtlı ay sayısı
+function ozetCiz(hepsi, islemler, dolu, ort, kiyasAy) {
   const grupla = l => {
     const g = {};
     for (const i of l) if (i.net > 0) (g[katBul(i)] ||= []).push(i);
     return g;
   };
   // Sıra bütün kayıtların toplamına göredir ve her dönemde aynıdır: ay değişince satırlar yer değiştirmez.
-  const sira = Object.entries(grupla(hepsi.flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]).sort((x, y) => y[1] - x[1]).map(([k]) => k);
+  const genel = Object.entries(grupla(hepsi.flatMap(e => e.islemler))).map(([k, l]) => [k, netTopla(l)]).sort((x, y) => y[1] - x[1]);
+  const sira = genel.map(([k]) => k), genelTutar = Object.fromEntries(genel);
   const g = grupla(islemler);
   const satirlar = sira.map(k => [k, g[k] || [], netTopla(g[k] || [])]);
   const toplam = satirlar.reduce((s, [, , t]) => s + t, 0) || 1;
@@ -334,7 +359,7 @@ function ozetCiz(hepsi, islemler, dolu, ort) {
     b.setAttribute('aria-expanded', acik === k);
     const orta = el('span', 'orta'), sag = el('span', 'sagda');
     orta.append(el('b', '', ad), el('small', '', alt));
-    sag.append(el('span', 'tutar', para(tutar)), el('small', '', not));
+    sag.append(el('span', 'tutar', para(tutar)), not instanceof Node ? not : el('small', '', not));
     b.append(simge, orta, sag, ikon('asagi'));
     b.onclick = () => ac(k);
     grup.append(b);
@@ -347,13 +372,22 @@ function ozetCiz(hepsi, islemler, dolu, ort) {
   };
   const yil = ay.slice(0, 4);
 
-  $('ayOzet').replaceChildren(...satirlar.map(([k, liste, tutar]) => yap(k, simgeYap(k), katAd(k), `${liste.length} harcama`,
-    Math.round(tutar / (ort ? dolu : 1)), (ort ? 'ayda, ' : '') + `%${Math.round(tutar / toplam * 100)}`, () => [
-      // Satırlar gerçek tutardır; üstteki ortalamayla karışmasın.
-      ...(donem === '1' ? [] : [el('p', 'hesap', `Toplam ${para(tutar)}, ${dolu} aya bölününce ayda ${para(Math.round(tutar / dolu))}.`)]),
+  $('ayOzet').replaceChildren(...satirlar.map(([k, liste, tutar]) => {
+    const gosterilen = Math.round(tutar / (ort ? dolu : 1)), pay = `%${Math.round(tutar / toplam * 100)}`;
+    let not = (ort ? 'ayda, ' : '') + pay, aciklama = donem === '1' ? '' : `Toplam ${para(tutar)}, ${dolu} aya bölününce ayda ${para(Math.round(tutar / dolu))}.`;
+    if (kiyasAy) {
+      const ortalama = genelTutar[k] / kiyasAy, f = kiyas(gosterilen, ortalama);
+      not = el('small', 'kiyas ' + f.sinif);
+      not.append(...f.kisa);
+      not.setAttribute('aria-label', f.uzun);
+      aciklama += ` Tüm zamanlarda ayda ortalama ${tamPara(ortalama)}. ${f.uzun.replace(/\.$/, '')}. Bu dönemdeki payı ${pay}.`;
+    }
+    return yap(k, simgeYap(k), katAd(k), `${liste.length} harcama`, gosterilen, not, () => [
+      ...(aciklama ? [el('p', 'hesap', aciklama.trim())] : []),
       ...(liste.length ? [] : [el('p', 'hesap', 'Bu dönemde harcama yok.')]),
       ...[...liste].sort(yeniden).map(i => satir({ ...i, tutar: i.net, not: i.iadeTutar ? `${para(i.iadeTutar)} iade edildi` : '' }, yil))
-    ])));
+    ]);
+  }));
 
   // İadeler ayrı durur; eşleşenler alışverişinden düşülmüştür, burada yalnız gösterilir.
   const iadeVar = hepsi.some(e => e.islemler.some(i => i.say && i.tur === 'iade'));
