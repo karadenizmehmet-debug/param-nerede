@@ -3,10 +3,10 @@ import { araliklar } from './maske.js';
 import { resimPdf } from './pdf-yaz.js';
 import { $, APK, base64, bildir } from './ortak.js';
 import { ekstreOku } from './ekstre.js';
-import { eldenSor, kayitliMi, onizle } from './harcama.js';
+import { ayrintiKapat, ekranBagla, eldenSor, kayitliMi, onizle } from './harcama.js';
 import { ikon, ikonlariKoy } from './ikon.js';
 
-const APP_VERSION = '0.13.0';
+const APP_VERSION = '0.14.0';
 pdfjs.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.mjs';
 
 const APK_ADRES = 'https://github.com/karadenizmehmet-debug/param-nerede/releases/latest/download/param-nerede.apk';
@@ -68,16 +68,27 @@ if (APK?.guncelle) {
 
 // ---- ekranlar ----
 function goster(ekran) {
-  for (const id of ['harcama', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
-  $('sekmeHarcama').classList.toggle('secili', ekran === 'harcama');
+  for (const id of ['harcama', 'ayrinti', 'maske', 'secim', 'onizleme']) $(id).hidden = id !== ekran;
+  $('sekmeHarcama').classList.toggle('secili', ekran === 'harcama' || ekran === 'ayrinti');
   $('sekmeMaske').classList.toggle('secili', ekran === 'maske');
   $('sekmeHarcama').setAttribute('aria-current', ekran === 'harcama' ? 'page' : 'false');
   $('sekmeMaske').setAttribute('aria-current', ekran === 'maske' ? 'page' : 'false');
   document.body.classList.toggle('odak', ekran === 'onizleme'); // onay beklerken alt menü gizli
   scrollTo(0, 0);
 }
-$('sekmeHarcama').onclick = () => goster('harcama');
+ekranBagla(goster);
+$('sekmeHarcama').onclick = () => { if (!ayrintiKapat()) goster('harcama'); };
 $('sekmeMaske').onclick = () => goster('maske');
+
+// Android geri tuşu: true dönerse uygulama kapanmaz.
+window.geri = () => {
+  const pencere = document.querySelector('dialog[open]');
+  if (pencere) { pencere.close(); return true; }
+  if (!$('onizleme').hidden) { $('onVazgec').click(); return true; }
+  if (ayrintiKapat()) return true;
+  if ($('harcama').hidden) { goster('harcama'); return true; }
+  return false;
+};
 
 let ekstre = null;
 $('secHarcama').onclick = () => { onizle(ekstre, () => goster('harcama')); goster('onizleme'); };

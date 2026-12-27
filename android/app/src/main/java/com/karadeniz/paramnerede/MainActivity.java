@@ -95,6 +95,15 @@ public class MainActivity extends Activity {
         guncelleyici.bak();
     }
 
+    /** Geri tuşunu önce sayfa kullanır (pencere, ayrıntı ekranı); kullanmazsa uygulamadan çıkılır. */
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        web.evaluateJavascript("!!(window.geri && window.geri())", s -> {
+            if (!"true".equals(s)) super.onBackPressed();
+        });
+    }
+
     @Override
     protected void onDestroy() {
         guncelleyici.kapat();
