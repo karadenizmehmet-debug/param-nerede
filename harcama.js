@@ -637,6 +637,7 @@ function ayrintiCiz() {
     b.disabled = !a.includes(x);
     b.onclick = () => {
       const yer = $('grafik').scrollLeft;
+      ayrinti.tum = false; // ay seçilince liste o aya iner
       ayrinti.m = x === m && donem !== '1' ? null : x; // seçili aya yeniden dokununca dönemin tamamı
       ayrintiCiz();
       $('grafik').scrollLeft = yer;
@@ -664,6 +665,7 @@ function ayrintiCiz() {
     $(id).style.visibility = !m && donem === 'tum' ? 'hidden' : '';
     $(id).disabled = !hedef;
     $(id).onclick = () => {
+      ayrinti.tum = false;
       if (m) { ayrinti.m = hedef; ayrintiCiz(); } else { ay = hedef; ciz(); }
       $('grafik').querySelector('.secili')?.scrollIntoView({ inline: 'center', block: 'nearest' });
     };
@@ -675,8 +677,9 @@ function ayrintiCiz() {
     $(id).setAttribute('aria-pressed', !!ayrinti.tum === deger);
     $(id).onclick = () => { ayrinti.tum = deger; ayrintiCiz(); };
   }
+  $('kapsam').hidden = liste.length === butun.length; // dönem zaten her şeyi kapsıyorsa seçim anlamsız
   const yerler = isyerineGore(ayrinti.tum ? butun : liste);
-  const enBuyuk = Math.max(...yerler.map(y => y.tutar), 1), yil = (m ?? son).slice(0, 4);
+  const enBuyuk = Math.max(...yerler.map(y => y.tutar), 1), yil = (secili.at(-1) ?? a.at(-1)).slice(0, 4);
   const gosterilen = ayrinti.acikListe || yerler.length <= 12 ? yerler : yerler.slice(0, 10);
   const yerGoster = [];
   $('yerler').className = 'yuzey ' + $('grafik').className;
