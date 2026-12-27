@@ -43,3 +43,13 @@ export function kategori(isyeri, duzeltmeler = {}, ozel = []) {
   const k = KURALLAR.find(([, re]) => re.test(s));
   return k ? k[0] : 'diger';
 }
+
+// Listelerde birleştirme anahtarı: zincirlerin şubeleri tek iş yeri sayılır. ad: gösterilecek kısa ad (zincir değilse null).
+const ZINCIRLER = [
+  ['BİM', /^bim\b/], ['A101', /\ba ?101\b/], ['ŞOK', /^sok\b/], ['Migros', /migros|\bmjet\b|\b5m\b/], ['CarrefourSA', /carrefour/],
+  ['Trendyol Yemek', /trendyol.*yemek/], ['Trendyol Plus', /trendyol plus/], ['Trendyol', /trendyol/], ['Hepsiburada', /hepsibu|hepsipay/], ['Getir', /^getir\b/]
+];
+export function isyeriGrubu(isyeri) {
+  const s = sadele(isyeri).trim(), z = ZINCIRLER.find(([, re]) => re.test(s));
+  return z ? { anahtar: 'zincir:' + z[0], ad: z[0] } : { anahtar: anahtar(isyeri), ad: null };
+}

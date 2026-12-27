@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { anahtar, kategori } from '../kategori.js';
+import { anahtar, isyeriGrubu, kategori } from '../kategori.js';
 
 test('hazır kurallar', () => {
   const b = { 'MİGROS 1234 AKŞEHİR': 'market', 'ŞOK-55': 'market', 'A101 MAGAZA': 'market', 'TRENDYOL.COM': 'alisveris', 'TRENDYOL YEMEK': 'yemek',
@@ -15,4 +15,11 @@ test('düzeltme öncelikli ve numaradan bağımsız', () => {
   assert.equal(kategori('__proto__', {}), 'diger');
   assert.equal(kategori('MİGROS', { migros: 'o1' }, [{ id: 'o1', ad: 'Ev market', renk: 0 }]), 'o1');
   assert.equal(kategori('MİGROS', { migros: 'o1' }, []), 'market');
+});
+test('zincir şubeleri birleşir, benzer adlar birleşmez', () => {
+  const g = s => isyeriGrubu(s).anahtar;
+  assert.equal(g('BIM U135 MERKEZ'), g('BİM L9 SANAYI'));
+  assert.equal(g('9912-5134-A101-ORNEK'), g('9912 K646 A101 X'));
+  assert.notEqual(g('SOKAK LEZZETI'), g('SOK 12417'));
+  assert.notEqual(g('TRENDYOL YEMEK'), g('TRENDYOL.COM'));
 });
